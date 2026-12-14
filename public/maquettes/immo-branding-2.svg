@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" width="900" height="675">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C1DFB"/>
+      <stop offset="55%" stop-color="#0075FF"/>
+      <stop offset="100%" stop-color="#0BD7F5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="70%">
+      <stop offset="0%" stop-color="#7C1DFB" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#080E23" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="675" fill="#080E23"/>
+  <rect width="900" height="675" fill="url(#glow)"/>
+  
+        <rect x="44" y="44" width="812" height="587" rx="24" fill="#0B1124" stroke="rgba(255,255,255,0.12)"/>
+        <rect x="76" y="78" width="230" height="28" rx="14" fill="url(#g)" fill-opacity="0.2"/>
+        <text x="191" y="97" text-anchor="middle" fill="#0BD7F5" font-family="system-ui, sans-serif" font-size="12" font-weight="700">PAPETERIE &amp; SIGNALÉTIQUE</text>
+        <text x="76" y="150" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="30" font-weight="800">Dossier Client &amp; Chantier</text>
+        <text x="76" y="182" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="15">Cartes dorure, chemises &amp; panneaux 4x3</text>
+        <!-- Logo Emblem Showcase -->
+        <rect x="76" y="214" width="320" height="270" rx="20" fill="url(#g)" fill-opacity="0.12" stroke="url(#g)" stroke-width="1.5"/>
+        <polygon points="236,258 296,356 268,356 236,302 204,356 176,356" fill="url(#g)"/>
+        <circle cx="236" cy="368" r="10" fill="#0BD7F5"/>
+        <text x="236" y="416" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="800" letter-spacing="3">PRINT KIT</text>
+        <text x="236" y="444" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">Charte Graphique &amp; Vectoriel</text>
+        <!-- Color & Stationery Tiles -->
+        <rect x="424" y="214" width="400" height="126" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+        <circle cx="470" cy="276" r="24" fill="#7C1DFB"/>
+        <circle cx="530" cy="276" r="24" fill="#0075FF"/>
+        <circle cx="590" cy="276" r="24" fill="#0BD7F5"/>
+        <text x="640" y="270" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Palette Chromatique</text>
+        <text x="640" y="294" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12">Déclinaisons fond clair/sombre</text>
+        <rect x="424" y="358" width="400" height="126" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+        <text x="454" y="400" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Plaquette commerciale 16 pages</text>
+        <text x="454" y="428" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">Habillage showroom Cheraga</text>
+        <text x="454" y="458" fill="#0BD7F5" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Prêt Print</text>
+        
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" width="900" height="675">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0BD7F5"/>
+      <stop offset="55%" stop-color="#0075FF"/>
+      <stop offset="100%" stop-color="#7C1DFB"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="70%">
+      <stop offset="0%" stop-color="#0BD7F5" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#080E23" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="675" fill="#080E23"/>
+  <rect width="900" height="675" fill="url(#glow)"/>
+  
+        <rect x="44" y="42" width="812" height="591" rx="20" fill="#0B1228" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+        <rect x="44" y="42" width="812" height="42" rx="20" fill="#0F1834"/>
+        <circle cx="72" cy="63" r="5" fill="#FF5F56"/>
+        <circle cx="90" cy="63" r="5" fill="#FFBD2E"/>
+        <circle cx="108" cy="63" r="5" fill="#27C93F"/>
+        <rect x="145" y="53" width="260" height="20" rx="10" fill="rgba(255,255,255,0.06)"/>
+        <text x="275" y="67" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">zellige-voyages.dz</text>
+        <rect x="76" y="112" width="380" height="24" rx="12" fill="url(#g)" fill-opacity="0.18" stroke="#7C1DFB" stroke-opacity="0.4"/>
+        <text x="92" y="128" fill="#7C1DFB" font-family="system-ui, sans-serif" font-size="11" font-weight="700">UI/UX VOYAGE • PORTAIL WEB</text>
+        <text x="76" y="178" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="28" font-weight="800">Zellige Voyages &amp; Omra</text>
+        <text x="76" y="210" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="15">Circuits Turquie, Dubaï, Sahara &amp; Omra</text>
+        <rect x="76" y="238" width="175" height="44" rx="12" fill="url(#g)"/>
+        <text x="163" y="265" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Trouver un séjour</text>
+        <rect x="266" y="238" width="150" height="44" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+        <text x="341" y="265" text-anchor="middle" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="13" font-weight="600">x3.4 Devis</text>
+        <rect x="76" y="312" width="440" height="180" rx="16" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+        <text x="98" y="346" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Livrables &amp; Architecture UI/UX</text>
+        <circle cx="106" cy="378" r="4" fill="#7C1DFB"/><text x="122" y="382" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13">Moteur recherche multi-critères</text>
+        <circle cx="106" cy="410" r="4" fill="#7C1DFB"/><text x="122" y="414" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13">Tarifs transparents en DA</text>
+        <circle cx="106" cy="442" r="4" fill="#7C1DFB"/><text x="122" y="446" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13">Devis WhatsApp pré-rempli</text>
+        <!-- Mobile Preview Frame -->
+        <rect x="560" y="120" width="250" height="390" rx="28" fill="#060A17" stroke="url(#g)" stroke-width="2"/>
+        <rect x="650" y="134" width="70" height="8" rx="4" fill="rgba(255,255,255,0.18)"/>
+        <rect x="580" y="162" width="210" height="120" rx="14" fill="url(#g)" fill-opacity="0.22"/>
+        <text x="685" y="218" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Mobile-First UI</text>
+        <text x="685" y="242" text-anchor="middle" fill="#7C1DFB" font-family="system-ui, sans-serif" font-size="12" font-weight="600">x3.4 Devis</text>
+        <rect x="580" y="300" width="210" height="48" rx="10" fill="rgba(255,255,255,0.05)"/>
+        <rect x="580" y="362" width="210" height="48" rx="10" fill="rgba(255,255,255,0.05)"/>
+        <rect x="580" y="432" width="210" height="44" rx="12" fill="url(#g)"/>
+        <text x="685" y="459" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Action Rapide</text>
+        
+</svg>

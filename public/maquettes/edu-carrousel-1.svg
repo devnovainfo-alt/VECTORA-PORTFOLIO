@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0BD7F5"/>
+      <stop offset="55%" stop-color="#0075FF"/>
+      <stop offset="100%" stop-color="#7C1DFB"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="70%">
+      <stop offset="0%" stop-color="#0BD7F5" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#080E23" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="900" fill="#080E23"/>
+  <rect width="720" height="900" fill="url(#glow)"/>
+  
+        <rect x="44" y="44" width="632" height="812" rx="28" fill="#0B132B" stroke="url(#g)" stroke-width="2"/>
+        <rect x="76" y="76" width="220" height="30" rx="15" fill="url(#g)" fill-opacity="0.22" stroke="#7C1DFB" stroke-opacity="0.5"/>
+        <text x="186" y="96" text-anchor="middle" fill="#7C1DFB" font-family="system-ui, sans-serif" font-size="12" font-weight="700">CARROUSEL • ÉDUCATION</text>
+        <text x="76" y="175" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Maîtrisez l&#x27;IA &amp; le Digital</text>
+        <text x="76" y="218" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="16">Formations certifiantes — Ben Aknoun</text>
+        <rect x="76" y="268" width="568" height="108" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+        <text x="104" y="308" fill="#7C1DFB" font-family="system-ui, sans-serif" font-size="14" font-weight="700">01 • Promesse carrière mesurable</text>
+        <text x="104" y="346" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13">Design haute rétention &amp; hiérarchie visuelle mobile</text>
+        <rect x="76" y="396" width="568" height="108" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+        <text x="104" y="436" fill="#7C1DFB" font-family="system-ui, sans-serif" font-size="14" font-weight="700">02 • Typographie bold lisible mobile</text>
+        <text x="104" y="474" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13">Livrable optimisé pour la conversion client</text>
+        <rect x="76" y="544" width="240" height="48" rx="14" fill="url(#g)"/>
+        <text x="196" y="573" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="700">320 Inscrits</text>
+        <text x="636" y="573" text-anchor="end" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13" font-weight="600">SWIPE ➔</text>
+        
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" width="900" height="675">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C1DFB"/>
+      <stop offset="55%" stop-color="#0075FF"/>
+      <stop offset="100%" stop-color="#0BD7F5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="70%">
+      <stop offset="0%" stop-color="#7C1DFB" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#080E23" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="675" fill="#080E23"/>
+  <rect width="900" height="675" fill="url(#glow)"/>
+  
+        <rect x="44" y="44" width="812" height="587" rx="24" fill="#0B1124" stroke="rgba(255,255,255,0.12)"/>
+        <rect x="96" y="76" width="340" height="448" rx="16" fill="#111A36" stroke="url(#g)" stroke-width="1.5"/>
+        <text x="126" y="126" fill="#0BD7F5" font-family="system-ui, sans-serif" font-size="12" font-weight="700">FLYER A5 • FORMULE MIDI</text>
+        <text x="126" y="168" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="24" font-weight="800">Business Lunch Express</text>
+        <line x1="126" y1="194" x2="406" y2="194" stroke="rgba(255,255,255,0.14)"/>
+        <text x="126" y="232" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Formule Entrée + Plat 1 900 DA</text>
+        <text x="126" y="262" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">2 400 DA • Recette signature</text>
+        <text x="126" y="304" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Livraison bureaux Hydra</text>
+        <text x="126" y="334" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">1 850 DA • Présentation gastronomique</text>
+        <text x="126" y="376" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="14" font-weight="700">QR Code suivi Google Analytics</text>
+        <rect x="126" y="422" width="280" height="66" rx="12" fill="url(#g)" fill-opacity="0.18"/>
+        <text x="266" y="460" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">QR Menu Interactif Inclus</text>
+        <rect x="476" y="110" width="340" height="380" rx="20" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+        <text x="506" y="162" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Prépresse &amp; Finition</text>
+        <text x="506" y="198" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="14">Flyer distribution locale &amp; QR Menu</text>
+        <rect x="506" y="240" width="280" height="54" rx="12" fill="url(#g)"/>
+        <text x="646" y="272" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="700">5 000 Ex.</text>
+        <text x="506" y="340" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13">CMJN 300 DPI • Traits de coupe</text>
+        <text x="506" y="370" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13">Pelliculage mat + vernis sélectif</text>
+        
+</svg>

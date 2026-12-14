@@ -1,0 +1,1053 @@
+"use client";
+
+import {
+  Clapperboard,
+  ImagePlus,
+  Layers,
+  Loader2,
+  Lock,
+  LogOut,
+  Plus,
+  Save,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  PORTFOLIO_CATEGORIES,
+  PORTFOLIO_SECTORS,
+  REEL_FORMATS,
+  type PortfolioItem,
+  type PortfolioSlide,
+  type ReelItem,
+  type ReelVideoSourceType,
+} from "@/data/portfolio";
+
+type TabId = "reels" | "portfolio";
+
+type LinkKind =
+  | "youtube"
+  | "drive-folder"
+  | "drive-file"
+  | "local"
+  | "instagram";
+
+interface EditableContent {
+  portfolioItems: PortfolioItem[];
+  reelItems: ReelItem[];
+}
+
+const LINK_KIND_LABELS: Record<LinkKind, string> = {
+  youtube: "YouTube",
+  "drive-folder": "Drive (dossier)",
+  "drive-file": "Drive (fichier)",
+  local: "Fichier local (public/)",
+  instagram: "Instagram",
+};
+
+function detectLinkKind(reel: ReelItem): LinkKind {
+  if (reel.videoType === "youtube") return "youtube";
+  if (reel.videoType === "instagram") return "instagram";
+  if (reel.videoType === "local") return "local";
+  if (/\/drive\/folders\//.test(reel.videoUrl)) return "drive-folder";
+  return "drive-file";
+}
+
+function applyLinkKind(kind: LinkKind, url: string): Pick<
+  ReelItem,
+  "videoType" | "videoUrl"
+> {
+  const videoType: ReelVideoSourceType =
+    kind === "drive-folder" || kind === "drive-file" ? "drive" : kind;
+  return { videoType, videoUrl: url };
+}
+
+function linkPlaceholder(kind: LinkKind): string {
+  switch (kind) {
+    case "youtube":
+      return "https://youtu.be/… ou https://www.youtube.com/watch?v=…";
+    case "drive-folder":
+      return "https://drive.google.com/drive/folders/…";
+    case "drive-file":
+      return "https://drive.google.com/file/d/…/view";
+    case "local":
+      return "/reels/mon-video.mp4";
+    case "instagram":
+      return "https://www.instagram.com/reel/…";
+  }
+}
+
+async function uploadFile(
+  file: File,
+  itemId: string,
+  kind: "cover" | "slide" | "misc"
+): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("itemId", itemId);
+  form.append("kind", kind);
+  const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+  const data = (await res.json()) as { path?: string; error?: string };
+  if (!res.ok || !data.path) {
+    throw new Error(data.error || "Échec de l’upload");
+  }
+  return data.path;
+}
+
+export function AdminDashboard() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
+
+  const [tab, setTab] = useState<TabId>("reels");
+  const [content, setContent] = useState<EditableContent | null>(null);
+  const [selectedReelId, setSelectedReelId] = useState<string | null>(null);
+  const [selectedPortfolioId, setSelectedPortfolioId] = useState<string | null>(
+    null
+  );
+  const [loadingContent, setLoadingContent] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadContent = useCallback(async () => {
+    setLoadingContent(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/content");
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      const data = (await res.json()) as EditableContent & { error?: string };
+      if (!res.ok) throw new Error(data.error || "Chargement impossible");
+      setContent({
+        portfolioItems: data.portfolioItems,
+        reelItems: data.reelItems,
+      });
+      setSelectedReelId((prev) => prev ?? data.reelItems[0]?.id ?? null);
+      setSelectedPortfolioId(
+        (prev) => prev ?? data.portfolioItems[0]?.id ?? null
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur de chargement");
+    } finally {
+      setLoadingContent(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/auth");
+        const data = (await res.json()) as { authenticated?: boolean };
+        if (cancelled) return;
+        setAuthenticated(Boolean(data.authenticated));
+        if (data.authenticated) await loadContent();
+      } catch {
+        if (!cancelled) setAuthenticated(false);
+      } finally {
+        if (!cancelled) setAuthChecked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadContent]);
+
+  const selectedReel = useMemo(
+    () => content?.reelItems.find((r) => r.id === selectedReelId) ?? null,
+    [content, selectedReelId]
+  );
+
+  const selectedPortfolio = useMemo(
+    () =>
+      content?.portfolioItems.find((p) => p.id === selectedPortfolioId) ?? null,
+    [content, selectedPortfolioId]
+  );
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setAuthError(data.error || "Connexion refusée");
+        return;
+      }
+      setAuthenticated(true);
+      setPassword("");
+      await loadContent();
+    } catch {
+      setAuthError("Impossible de se connecter");
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setAuthenticated(false);
+    setContent(null);
+  };
+
+  const updateReel = (id: string, patch: Partial<ReelItem>) => {
+    setContent((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        reelItems: prev.reelItems.map((reel) =>
+          reel.id === id ? { ...reel, ...patch } : reel
+        ),
+      };
+    });
+    setStatus(null);
+  };
+
+  const updatePortfolio = (id: string, patch: Partial<PortfolioItem>) => {
+    setContent((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        portfolioItems: prev.portfolioItems.map((item) =>
+          item.id === id ? { ...item, ...patch } : item
+        ),
+      };
+    });
+    setStatus(null);
+  };
+
+  const updateSlide = (
+    itemId: string,
+    slideId: string,
+    patch: Partial<PortfolioSlide>
+  ) => {
+    setContent((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        portfolioItems: prev.portfolioItems.map((item) => {
+          if (item.id !== itemId) return item;
+          return {
+            ...item,
+            slides: item.slides.map((slide) =>
+              slide.id === slideId ? { ...slide, ...patch } : slide
+            ),
+          };
+        }),
+      };
+    });
+    setStatus(null);
+  };
+
+  const addSlide = (itemId: string) => {
+    const existing = content?.portfolioItems.find((p) => p.id === itemId);
+    const slide: PortfolioSlide = {
+      id: `${itemId}-slide-${Date.now()}`,
+      image: existing?.slides[0]?.image || "",
+      title: "Nouvelle slide",
+      caption: "",
+    };
+    setContent((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        portfolioItems: prev.portfolioItems.map((item) =>
+          item.id === itemId
+            ? { ...item, slides: [...item.slides, slide] }
+            : item
+        ),
+      };
+    });
+  };
+
+  const removeSlide = (itemId: string, slideId: string) => {
+    setContent((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        portfolioItems: prev.portfolioItems.map((item) => {
+          if (item.id !== itemId) return item;
+          if (item.slides.length <= 1) return item;
+          return {
+            ...item,
+            slides: item.slides.filter((s) => s.id !== slideId),
+          };
+        }),
+      };
+    });
+  };
+
+  const handleSave = async () => {
+    if (!content) return;
+    setSaving(true);
+    setError(null);
+    setStatus(null);
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(content),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
+      setStatus(
+        "Enregistré dans content.json. Rechargez le site public pour voir les changements."
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur d’enregistrement");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCoverUpload = async (file: File) => {
+    if (!selectedReel) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const path = await uploadFile(file, selectedReel.id, "cover");
+      updateReel(selectedReel.id, { poster: path });
+      setStatus(`Cover uploadée : ${path} — pensez à Enregistrer.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload cover échoué");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSlideUpload = async (slideId: string, file: File) => {
+    if (!selectedPortfolio) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const path = await uploadFile(file, selectedPortfolio.id, "slide");
+      updateSlide(selectedPortfolio.id, slideId, { image: path });
+      setStatus(`Image importée : ${path} — pensez à Enregistrer.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload image échoué");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center gap-2 text-[var(--text-secondary)]">
+        <Loader2 className="h-5 w-5 animate-spin" />
+        Chargement…
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
+        <div className="glass-card rounded-2xl p-8">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl vectora-gradient-bg text-white">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="font-[family-name:var(--font-heading)] text-xl font-bold">
+                Admin Vectora
+              </h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Connexion locale au tableau de bord
+              </p>
+            </div>
+          </div>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <label className="block text-sm font-medium">
+              Mot de passe
+              <input
+                type="password"
+                className="vectora-input mt-1.5 w-full rounded-xl px-3 py-2.5 text-sm"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoFocus
+                required
+              />
+            </label>
+            {authError && (
+              <p className="text-sm text-red-600" role="alert">
+                {authError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="vectora-gradient-bg inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {authLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
+              Se connecter
+            </button>
+          </form>
+          <p className="mt-4 text-xs text-[var(--text-muted)]">
+            Variable d’environnement :{" "}
+            <code className="font-[family-name:var(--font-mono)]">
+              ADMIN_PASSWORD
+            </code>{" "}
+            (défaut local : <code>vectora</code>).
+          </p>
+          <Link
+            href="/"
+            className="mt-4 inline-block text-sm text-[var(--accent-blue)] hover:underline"
+          >
+            ← Retour au site
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen pb-16">
+      <header className="glass-nav sticky top-0 z-20">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
+              Tableau de bord
+            </p>
+            <h1 className="font-[family-name:var(--font-heading)] text-lg font-bold sm:text-xl">
+              Édition contenu{" "}
+              <span className="vectora-gradient-text">Vectora</span>
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/"
+              className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+            >
+              Voir le site
+            </Link>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || !content}
+              className="vectora-gradient-bg inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              Enregistrer
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+            >
+              <LogOut className="h-4 w-4" />
+              Quitter
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        {(status || error || uploading) && (
+          <div className="mb-4 space-y-2">
+            {error && (
+              <p
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                role="alert"
+              >
+                {error}
+              </p>
+            )}
+            {status && (
+              <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--text-secondary)]">
+                {status}
+              </p>
+            )}
+            {uploading && (
+              <p className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Upload en cours…
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="mb-6 flex gap-2 border-b border-[var(--border-subtle)] pb-1">
+          <TabButton
+            active={tab === "reels"}
+            onClick={() => setTab("reels")}
+            icon={<Clapperboard className="h-4 w-4" />}
+            label="Reels & vidéos"
+          />
+          <TabButton
+            active={tab === "portfolio"}
+            onClick={() => setTab("portfolio")}
+            icon={<Layers className="h-4 w-4" />}
+            label="Carrousels & maquettes"
+          />
+        </div>
+
+        {loadingContent || !content ? (
+          <div className="flex items-center gap-2 py-16 text-[var(--text-secondary)]">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            Chargement du contenu…
+          </div>
+        ) : tab === "reels" ? (
+          <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+            <aside className="space-y-2">
+              {content.reelItems.map((reel) => (
+                <button
+                  key={reel.id}
+                  type="button"
+                  onClick={() => setSelectedReelId(reel.id)}
+                  className={`w-full rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                    selectedReelId === reel.id
+                      ? "border-[var(--border-strong)] bg-white shadow-sm"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-muted)] hover:bg-white"
+                  }`}
+                >
+                  <span className="line-clamp-2 font-medium">{reel.title}</span>
+                  <span className="mt-1 block text-xs text-[var(--text-muted)]">
+                    {reel.format} · {reel.videoType}
+                  </span>
+                </button>
+              ))}
+            </aside>
+
+            {selectedReel && (
+              <section className="glass-card space-y-5 rounded-2xl p-5 sm:p-6">
+                <h2 className="font-[family-name:var(--font-heading)] text-lg font-semibold">
+                  Modifier le reel
+                </h2>
+
+                <Field label="Titre">
+                  <input
+                    className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                    value={selectedReel.title}
+                    onChange={(e) =>
+                      updateReel(selectedReel.id, { title: e.target.value })
+                    }
+                  />
+                </Field>
+
+                <Field label="Description / objectif">
+                  <textarea
+                    className="vectora-input min-h-[96px] w-full rounded-xl px-3 py-2 text-sm"
+                    value={selectedReel.objective}
+                    onChange={(e) =>
+                      updateReel(selectedReel.id, {
+                        objective: e.target.value,
+                      })
+                    }
+                  />
+                </Field>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Client">
+                    <input
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedReel.client}
+                      onChange={(e) =>
+                        updateReel(selectedReel.id, { client: e.target.value })
+                      }
+                    />
+                  </Field>
+                  <Field label="Secteur">
+                    <select
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedReel.sector}
+                      onChange={(e) =>
+                        updateReel(selectedReel.id, {
+                          sector: e.target
+                            .value as ReelItem["sector"],
+                        })
+                      }
+                    >
+                      {PORTFOLIO_SECTORS.filter((s) => s !== "Tous").map(
+                        (sector) => (
+                          <option key={sector} value={sector}>
+                            {sector}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </Field>
+                  <Field label="Format">
+                    <select
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedReel.format}
+                      onChange={(e) =>
+                        updateReel(selectedReel.id, {
+                          format: e.target.value as ReelItem["format"],
+                        })
+                      }
+                    >
+                      {REEL_FORMATS.filter((f) => f !== "Tous").map(
+                        (format) => (
+                          <option key={format} value={format}>
+                            {format}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </Field>
+                  <Field label="Durée">
+                    <input
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedReel.duration}
+                      onChange={(e) =>
+                        updateReel(selectedReel.id, {
+                          duration: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Badge vues">
+                    <input
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedReel.viewsBadge}
+                      onChange={(e) =>
+                        updateReel(selectedReel.id, {
+                          viewsBadge: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Résultat / métrique">
+                    <input
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedReel.resultMetric}
+                      onChange={(e) =>
+                        updateReel(selectedReel.id, {
+                          resultMetric: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                </div>
+
+                <Field label="Équipement">
+                  <input
+                    className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                    value={selectedReel.equipment}
+                    onChange={(e) =>
+                      updateReel(selectedReel.id, {
+                        equipment: e.target.value,
+                      })
+                    }
+                  />
+                </Field>
+
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4">
+                  <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                    <ImagePlus className="h-4 w-4 text-[var(--accent-cyan)]" />
+                    Cover / vignette (poster)
+                  </h3>
+                  <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
+                    <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
+                      {selectedReel.poster ? (
+                        // img: accepte chemins locaux et URL collées sans config next/image
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={selectedReel.poster}
+                          alt={`Cover ${selectedReel.title}`}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-xs text-[var(--text-muted)]">
+                          Aucune cover
+                        </div>
+                      )}
+                    </div>
+                    <div className="space-y-3">
+                      <Field label="Chemin ou URL de la cover">
+                        <input
+                          className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                          value={selectedReel.poster}
+                          onChange={(e) =>
+                            updateReel(selectedReel.id, {
+                              poster: e.target.value,
+                            })
+                          }
+                          placeholder="/reels/posters/mon-cover.webp"
+                        />
+                      </Field>
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm font-medium hover:border-[var(--border-strong)]">
+                        <Upload className="h-4 w-4" />
+                        Importer une cover
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void handleCoverUpload(file);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Upload → <code>public/uploads/covers/…</code> puis
+                        champ <code>poster</code> mis à jour. Enregistrez pour
+                        persister.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[var(--border-subtle)] p-4">
+                  <h3 className="mb-3 text-sm font-semibold">
+                    Lien / source vidéo
+                  </h3>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Type de lien">
+                      <select
+                        className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                        value={detectLinkKind(selectedReel)}
+                        onChange={(e) => {
+                          const kind = e.target.value as LinkKind;
+                          updateReel(
+                            selectedReel.id,
+                            applyLinkKind(kind, selectedReel.videoUrl)
+                          );
+                        }}
+                      >
+                        {(Object.keys(LINK_KIND_LABELS) as LinkKind[]).map(
+                          (kind) => (
+                            <option key={kind} value={kind}>
+                              {LINK_KIND_LABELS[kind]}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </Field>
+                    <Field label="URL ou chemin">
+                      <input
+                        className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                        value={selectedReel.videoUrl}
+                        placeholder={linkPlaceholder(
+                          detectLinkKind(selectedReel)
+                        )}
+                        onChange={(e) => {
+                          const kind = detectLinkKind(selectedReel);
+                          updateReel(
+                            selectedReel.id,
+                            applyLinkKind(kind, e.target.value)
+                          );
+                        }}
+                      />
+                    </Field>
+                  </div>
+                  <p className="mt-2 text-xs text-[var(--text-muted)]">
+                    Drive dossier vs fichier est détecté via l’URL (comme sur le
+                    site public). Type interne :{" "}
+                    <code>{selectedReel.videoType}</code>.
+                  </p>
+                </div>
+              </section>
+            )}
+          </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+            <aside className="space-y-2">
+              {content.portfolioItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedPortfolioId(item.id)}
+                  className={`w-full rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                    selectedPortfolioId === item.id
+                      ? "border-[var(--border-strong)] bg-white shadow-sm"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-muted)] hover:bg-white"
+                  }`}
+                >
+                  <span className="line-clamp-2 font-medium">{item.title}</span>
+                  <span className="mt-1 block text-xs text-[var(--text-muted)]">
+                    {item.category.split(" ")[0]} · {item.slides.length} slides
+                  </span>
+                </button>
+              ))}
+            </aside>
+
+            {selectedPortfolio && (
+              <section className="glass-card space-y-5 rounded-2xl p-5 sm:p-6">
+                <h2 className="font-[family-name:var(--font-heading)] text-lg font-semibold">
+                  Modifier le projet
+                </h2>
+
+                <Field label="Titre">
+                  <input
+                    className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                    value={selectedPortfolio.title}
+                    onChange={(e) =>
+                      updatePortfolio(selectedPortfolio.id, {
+                        title: e.target.value,
+                      })
+                    }
+                  />
+                </Field>
+
+                <Field label="Description / objectif">
+                  <textarea
+                    className="vectora-input min-h-[96px] w-full rounded-xl px-3 py-2 text-sm"
+                    value={selectedPortfolio.objective}
+                    onChange={(e) =>
+                      updatePortfolio(selectedPortfolio.id, {
+                        objective: e.target.value,
+                      })
+                    }
+                  />
+                </Field>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Client">
+                    <input
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedPortfolio.client}
+                      onChange={(e) =>
+                        updatePortfolio(selectedPortfolio.id, {
+                          client: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Catégorie">
+                    <select
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedPortfolio.category}
+                      onChange={(e) =>
+                        updatePortfolio(selectedPortfolio.id, {
+                          category: e.target
+                            .value as PortfolioItem["category"],
+                        })
+                      }
+                    >
+                      {PORTFOLIO_CATEGORIES.filter((c) => c !== "Tous").map(
+                        (category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </Field>
+                  <Field label="Secteur">
+                    <select
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedPortfolio.sector}
+                      onChange={(e) =>
+                        updatePortfolio(selectedPortfolio.id, {
+                          sector: e.target.value as PortfolioItem["sector"],
+                        })
+                      }
+                    >
+                      {PORTFOLIO_SECTORS.filter((s) => s !== "Tous").map(
+                        (sector) => (
+                          <option key={sector} value={sector}>
+                            {sector}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </Field>
+                  <Field label="Badge résultat">
+                    <input
+                      className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                      value={selectedPortfolio.resultBadge}
+                      onChange={(e) =>
+                        updatePortfolio(selectedPortfolio.id, {
+                          resultBadge: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                </div>
+
+                <Field label="Livrables (un par ligne)">
+                  <textarea
+                    className="vectora-input min-h-[80px] w-full rounded-xl px-3 py-2 text-sm"
+                    value={selectedPortfolio.deliverables.join("\n")}
+                    onChange={(e) =>
+                      updatePortfolio(selectedPortfolio.id, {
+                        deliverables: e.target.value
+                          .split("\n")
+                          .map((l) => l.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                  />
+                </Field>
+
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold">
+                      Slides (carrousel / maquette)
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => addSlide(selectedPortfolio.id)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-sm font-medium hover:border-[var(--border-strong)]"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Ajouter une slide
+                    </button>
+                  </div>
+
+                  {selectedPortfolio.slides.map((slide, index) => (
+                    <div
+                      key={slide.id}
+                      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4"
+                    >
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                          Slide {index + 1}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={selectedPortfolio.slides.length <= 1}
+                          onClick={() =>
+                            removeSlide(selectedPortfolio.id, slide.id)
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-red-600 disabled:opacity-40"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Supprimer
+                        </button>
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+                        <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
+                          {slide.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={slide.image}
+                              alt={slide.title}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center p-2 text-center text-xs text-[var(--text-muted)]">
+                              Importez une image
+                            </div>
+                          )}
+                        </div>
+                        <div className="space-y-3">
+                          <Field label="Titre slide">
+                            <input
+                              className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                              value={slide.title}
+                              onChange={(e) =>
+                                updateSlide(
+                                  selectedPortfolio.id,
+                                  slide.id,
+                                  { title: e.target.value }
+                                )
+                              }
+                            />
+                          </Field>
+                          <Field label="Légende">
+                            <input
+                              className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                              value={slide.caption}
+                              onChange={(e) =>
+                                updateSlide(
+                                  selectedPortfolio.id,
+                                  slide.id,
+                                  { caption: e.target.value }
+                                )
+                              }
+                            />
+                          </Field>
+                          <Field label="Chemin / URL image">
+                            <input
+                              className="vectora-input w-full rounded-xl px-3 py-2 text-sm"
+                              value={slide.image}
+                              onChange={(e) =>
+                                updateSlide(
+                                  selectedPortfolio.id,
+                                  slide.id,
+                                  { image: e.target.value }
+                                )
+                              }
+                            />
+                          </Field>
+                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm font-medium hover:border-[var(--border-strong)]">
+                            <Upload className="h-4 w-4" />
+                            Importer une image
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file)
+                                  void handleSlideUpload(slide.id, file);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function TabButton({
+  active,
+  onClick,
+  icon,
+  label,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition ${
+        active
+          ? "border-[var(--accent-blue)] text-[var(--text-primary)]"
+          : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+      }`}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+}
+
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block text-sm font-medium text-[var(--text-secondary)]">
+      <span className="mb-1.5 block">{label}</span>
+      {children}
+    </label>
+  );
+}

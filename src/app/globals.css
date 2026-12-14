@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg-primary: #f7f9ff;
+  --bg-secondary: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.9);
+  --surface-card: rgba(255, 255, 255, 0.96);
+  --surface-elevated: #ffffff;
+  --surface-muted: rgba(7, 11, 30, 0.045);
+  --text-primary: #070b1e;
+  --text-secondary: #434b66;
+  --text-muted: #646d8a;
+  --border-subtle: rgba(7, 11, 30, 0.1);
+  --border-strong: rgba(3, 64, 243, 0.35);
+  --accent-cyan: #008fd4;
+  --accent-blue: #0340f3;
+  --accent-purple: #8805ff;
+  --shadow-card: 0 20px 45px -18px rgba(7, 11, 30, 0.1);
+  --header-height: 76px;
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-height) + 18px);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: clip;
+}
+
+/* Signature Vectora Logo Gradients (#02C5FB -> #0340F3 -> #8805FF) */
+.vectora-gradient-text {
+  background: linear-gradient(120deg, #02c5fb 0%, #0340f3 48%, #8805ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.vectora-gradient-bg {
+  background: linear-gradient(120deg, #02c5fb 0%, #0340f3 48%, #8805ff 100%);
+}
+
+.glass-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-nav {
+  background: var(--surface-glass);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Native Modal <dialog> top-layer & scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(94vw, 1080px);
+  max-height: 92dvh;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--text-primary);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(7, 11, 30, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Accessible Form Validation after interaction */
+.vectora-input {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.vectora-input:focus-visible {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(3, 64, 243, 0.16);
+}
+
+.vectora-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: rgba(239, 68, 68, 0.06);
+}
+
+.vectora-input:is(:user-valid, .user-valid-fallback) {
+  border-color: #059669;
+}
+
+.field-error-msg {
+  display: none;
+}
+
+.vectora-input:is(:user-invalid, .user-invalid-fallback) + .field-error-msg {
+  display: flex;
+}
+
+/* Subtle Ambient Motion guarded by reduced-motion */
+@keyframes floatAura {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.04);
+  }
+}
+
+.ambient-aura {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: floatAura 14s ease-in-out infinite;
+  }
+}

@@ -289,6 +289,94 @@ export function AdminDashboard() {
     });
   };
 
+  const addReel = () => {
+    const id = `reel-${Date.now()}`;
+    const reel: ReelItem = {
+      id,
+      title: "Nouveau reel",
+      client: "Client",
+      sector: "Restaurant",
+      format: "Reels 9:16",
+      duration: "0:30",
+      viewsBadge: "Nouveau",
+      resultMetric: "À définir",
+      objective: "Décrivez l'objectif de cette vidéo.",
+      equipment: "Tournage mobile 4K",
+      poster: "/reels/posters/default.svg",
+      videoType: "drive",
+      videoUrl: "",
+    };
+    setContent((prev) => {
+      if (!prev) return prev;
+      return { ...prev, reelItems: [reel, ...prev.reelItems] };
+    });
+    setSelectedReelId(id);
+    setStatus("Nouveau reel ajouté (pensez à Enregistrer).");
+  };
+
+  const deleteReel = (id: string) => {
+    const target = content?.reelItems.find((r) => r.id === id);
+    if (!target) return;
+    if (!window.confirm(`Supprimer le reel "${target.title}" ?`)) return;
+    setContent((prev) => {
+      if (!prev) return prev;
+      const next = prev.reelItems.filter((r) => r.id !== id);
+      return { ...prev, reelItems: next };
+    });
+    setSelectedReelId((prev) => {
+      if (prev !== id) return prev;
+      const remaining = (content?.reelItems || []).filter((r) => r.id !== id);
+      return remaining[0]?.id ?? null;
+    });
+    setStatus("Reel supprimé (pensez à Enregistrer).");
+  };
+
+  const addPortfolioItem = () => {
+    const id = `portfolio-${Date.now()}`;
+    const item: PortfolioItem = {
+      id,
+      title: "Nouveau carrousel / maquette",
+      client: "Client",
+      category: "Carrousels Réseaux Sociaux",
+      sector: "Restaurant",
+      objective: "Décrivez l'objectif de ce projet.",
+      resultBadge: "Nouveau",
+      deliverables: ["À définir"],
+      aspectRatio: "4/5",
+      slides: [
+        {
+          id: `${id}-slide-1`,
+          image: "",
+          title: "Slide 1",
+          caption: "",
+        },
+      ],
+    };
+    setContent((prev) => {
+      if (!prev) return prev;
+      return { ...prev, portfolioItems: [item, ...prev.portfolioItems] };
+    });
+    setSelectedPortfolioId(id);
+    setStatus("Nouveau projet ajouté (pensez à Enregistrer).");
+  };
+
+  const deletePortfolioItem = (id: string) => {
+    const target = content?.portfolioItems.find((p) => p.id === id);
+    if (!target) return;
+    if (!window.confirm(`Supprimer le projet "${target.title}" ?`)) return;
+    setContent((prev) => {
+      if (!prev) return prev;
+      const next = prev.portfolioItems.filter((p) => p.id !== id);
+      return { ...prev, portfolioItems: next };
+    });
+    setSelectedPortfolioId((prev) => {
+      if (prev !== id) return prev;
+      const remaining = (content?.portfolioItems || []).filter((p) => p.id !== id);
+      return remaining[0]?.id ?? null;
+    });
+    setStatus("Projet supprimé (pensez à Enregistrer).");
+  };
+
   const handleSave = async () => {
     if (!content) return;
     setSaving(true);
@@ -507,6 +595,14 @@ export function AdminDashboard() {
         ) : tab === "reels" ? (
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
             <aside className="space-y-2">
+              <button
+                type="button"
+                onClick={addReel}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-white px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              >
+                <Plus className="h-4 w-4" />
+                Ajouter un reel
+              </button>
               {content.reelItems.map((reel) => (
                 <button
                   key={reel.id}
@@ -528,9 +624,19 @@ export function AdminDashboard() {
 
             {selectedReel && (
               <section className="glass-card space-y-5 rounded-2xl p-5 sm:p-6">
-                <h2 className="font-[family-name:var(--font-heading)] text-lg font-semibold">
-                  Modifier le reel
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-[family-name:var(--font-heading)] text-lg font-semibold">
+                    Modifier le reel
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => deleteReel(selectedReel.id)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Supprimer ce reel
+                  </button>
+                </div>
 
                 <Field label="Titre">
                   <input
@@ -762,6 +868,14 @@ export function AdminDashboard() {
         ) : (
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
             <aside className="space-y-2">
+              <button
+                type="button"
+                onClick={addPortfolioItem}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-white px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              >
+                <Plus className="h-4 w-4" />
+                Ajouter un carrousel / maquette
+              </button>
               {content.portfolioItems.map((item) => (
                 <button
                   key={item.id}
@@ -783,9 +897,19 @@ export function AdminDashboard() {
 
             {selectedPortfolio && (
               <section className="glass-card space-y-5 rounded-2xl p-5 sm:p-6">
-                <h2 className="font-[family-name:var(--font-heading)] text-lg font-semibold">
-                  Modifier le projet
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-[family-name:var(--font-heading)] text-lg font-semibold">
+                    Modifier le projet
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => deletePortfolioItem(selectedPortfolio.id)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Supprimer ce projet
+                  </button>
+                </div>
 
                 <Field label="Titre">
                   <input

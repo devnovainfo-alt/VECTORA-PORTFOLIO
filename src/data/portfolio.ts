@@ -115,9 +115,9 @@ export const AGENCY_CONFIG = {
     "Agence créative & performance digitale à Alger — Vidéo Cinéma, UI/UX, Web & Ads à résultats garantis.",
   location: "Hydra / Alger, Algérie",
   addressDetail: "Rue Didouche Mourad & Hydra, Alger 16000, Algérie",
-  phoneDisplay: "+213 550 00 42 18",
-  phoneHref: "tel:+213550004218",
-  whatsappNumber: "213550004218", // Format international sans '+' pour wa.me
+  phoneDisplay: "+213 798 60 01 73",
+  phoneHref: "tel:+213798600173",
+  whatsappNumber: "213798600173", // Format international sans '+' pour wa.me
   email: "contact@vectoradigital.dz",
   hours: "Dim – Jeu : 09h00 – 18h30",
   socials: {

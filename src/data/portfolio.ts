@@ -113,17 +113,18 @@ export const AGENCY_CONFIG = {
   shortName: "Vectora Digital",
   tagline:
     "Agence créative & performance digitale à Alger — Vidéo Cinéma, UI/UX, Web & Ads à résultats garantis.",
-  location: "Hydra / Alger, Algérie",
-  addressDetail: "Rue Didouche Mourad & Hydra, Alger 16000, Algérie",
-  phoneDisplay: "+213 798 60 01 73",
-  phoneHref: "tel:+213798600173",
-  whatsappNumber: "213798600173", // Format international sans '+' pour wa.me
-  email: "contact@vectoradigital.dz",
-  hours: "Dim – Jeu : 09h00 – 18h30",
+  location: "Bainem, Alger, Algérie",
+  addressDetail: "Bainem falaise, El Hammamet, Alger, Algérie",
+  mapsUrl: "https://share.google/Es79Zo3N4Cc5tZCMk",
+  phoneDisplay: "0794 34 52 58",
+  phoneHref: "tel:+213794345258",
+  whatsappNumber: "213794345258", // Format international sans '+' pour wa.me
+  email: "vectoradigital1@gmail.com",
+  hours: "Dim — Jeu : 09h00 — 18h30",
   socials: {
-    instagram: "https://instagram.com/vectoradigital.dz",
+    instagram: "https://www.instagram.com/vectora_digital_dz/",
     tiktok: "https://tiktok.com/@vectoradigital.dz",
-    facebook: "https://facebook.com/vectoradigital.dz",
+    facebook: "https://web.facebook.com/profile.php?id=61585455783044",
     linkedin: "https://linkedin.com/company/vectora-digital-dz",
   },
   heroStats: [

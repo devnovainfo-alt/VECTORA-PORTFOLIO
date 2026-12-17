@@ -78,11 +78,6 @@ export function Footer() {
                   Packs Clés en Main
                 </a>
               </li>
-              <li>
-                <a href="#sur-mesure" className="hover:text-[var(--accent-cyan)]">
-                  Configurateur Sur-Mesure
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -93,7 +88,14 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0BD7F5]" aria-hidden="true" />
-                <span>{AGENCY_CONFIG.addressDetail}</span>
+                <a
+                  href={AGENCY_CONFIG.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[var(--accent-cyan)]"
+                >
+                  {AGENCY_CONFIG.addressDetail}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#0BD7F5]" aria-hidden="true" />

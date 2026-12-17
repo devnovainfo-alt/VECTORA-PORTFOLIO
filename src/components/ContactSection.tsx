@@ -84,7 +84,12 @@ export function ContactSection({
             </div>
 
             <div className="space-y-3">
-              <div className="glass-card flex items-start gap-4 rounded-2xl p-4">
+              <a
+                href={AGENCY_CONFIG.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-card flex items-start gap-4 rounded-2xl p-4 transition hover:border-[var(--border-strong)]"
+              >
                 <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#02C5FB]/15 text-[#008FD4]">
                   <MapPin className="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -96,7 +101,7 @@ export function ContactSection({
                     {AGENCY_CONFIG.addressDetail}
                   </p>
                 </div>
-              </div>
+              </a>
 
               <a
                 href={AGENCY_CONFIG.phoneHref}

@@ -9,7 +9,6 @@ const NAV_LINKS = [
   { href: "#reels", label: "Reels & Vidéos" },
   { href: "#services", label: "Services" },
   { href: "#packs", label: "Nos Packs" },
-  { href: "#sur-mesure", label: "Sur-mesure" },
   { href: "#contact", label: "Contact" },
 ] as const;
 

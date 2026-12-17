@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ContactSection } from "./ContactSection";
-import { CustomConfigurator } from "./CustomConfigurator";
 import { Footer } from "./Footer";
 import { HeroSection } from "./HeroSection";
 import { Navbar } from "./Navbar";
@@ -33,7 +32,6 @@ export function AgencyPageClient() {
         <ReelsShowcase onRequestSimilarVideo={forwardToContact} />
         <ServicesSection />
         <PricingPacks onSelectPack={forwardToContact} />
-        <CustomConfigurator onAttachToContact={forwardToContact} />
         <ContactSection
           key={selectedOfferSummary || "default"}
           prefilledSelection={selectedOfferSummary}

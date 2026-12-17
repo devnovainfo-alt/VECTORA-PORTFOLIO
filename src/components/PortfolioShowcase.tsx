@@ -14,10 +14,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AGENCY_CONFIG,
-  PORTFOLIO_CATEGORIES,
   PORTFOLIO_ITEMS,
   PORTFOLIO_SECTORS,
-  type PortfolioCategory,
   type PortfolioItem,
   type PortfolioSector,
 } from "@/data/portfolio";
@@ -31,21 +29,15 @@ interface PortfolioShowcaseProps {
 export function PortfolioShowcase({
   onRequestSimilarProject,
 }: PortfolioShowcaseProps) {
-  const [selectedCategory, setSelectedCategory] =
-    useState<PortfolioCategory>("Tous");
   const [selectedSector, setSelectedSector] = useState<PortfolioSector>("Tous");
   const [activeItem, setActiveItem] = useState<PortfolioItem | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
 
   const filteredItems = useMemo(() => {
     return PORTFOLIO_ITEMS.filter((item) => {
-      const matchCategory =
-        selectedCategory === "Tous" || item.category === selectedCategory;
-      const matchSector =
-        selectedSector === "Tous" || item.sector === selectedSector;
-      return matchCategory && matchSector;
+      return selectedSector === "Tous" || item.sector === selectedSector;
     });
-  }, [selectedCategory, selectedSector]);
+  }, [selectedSector]);
 
   const closeModal = useCallback(() => {
     setActiveItem(null);
@@ -89,7 +81,7 @@ export function PortfolioShowcase({
   const activeSlide = activeItem?.slides[slideIndex] ?? activeItem?.slides[0];
 
   const handleRequestSimilar = (item: PortfolioItem) => {
-    const summary = `Projet similaire à : ${item.title} (${item.sector} — ${item.category})`;
+    const summary = `Projet similaire Ã  : ${item.title} (${item.sector})`;
     closeModal();
     if (onRequestSimilarProject) {
       onRequestSimilarProject(summary);
@@ -121,11 +113,10 @@ export function PortfolioShowcase({
 
           <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)]">
             <span>{filteredItems.length} projet(s) affiché(s)</span>
-            {(selectedCategory !== "Tous" || selectedSector !== "Tous") && (
+            {selectedSector !== "Tous" && (
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedCategory("Tous");
                   setSelectedSector("Tous");
                 }}
                 className="ml-2 font-semibold text-[var(--accent-cyan)] hover:underline cursor-pointer"
@@ -135,36 +126,8 @@ export function PortfolioShowcase({
             )}
           </div>
         </div>
-
-        {/* Category Filter Tabs */}
+        {/* Sector Filter */}
         <div className="mt-8 space-y-4">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Filtrer par catégorie
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {PORTFOLIO_CATEGORIES.map((category) => {
-                const active = selectedCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0340F3] ${
-                      active
-                        ? "vectora-gradient-bg text-white shadow-lg shadow-[#0340F3]/25"
-                        : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Sector Filter Pills */}
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Filtrer par secteur d&apos;activité
@@ -196,16 +159,14 @@ export function PortfolioShowcase({
         {filteredItems.length === 0 ? (
           <div className="glass-card mt-10 rounded-3xl p-10 text-center">
             <p className="text-base font-semibold text-[var(--text-primary)]">
-              Aucune réalisation ne correspond exactement à cette combinaison.
+              Aucune réalisation ne correspond exactement à ce secteur.
             </p>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Réinitialisez les filtres pour afficher l&apos;ensemble du
-              portfolio.
+              Réinitialisez le filtre pour afficher l&apos;ensemble du portfolio.
             </p>
             <button
               type="button"
               onClick={() => {
-                setSelectedCategory("Tous");
                 setSelectedSector("Tous");
               }}
               className="mt-5 inline-flex min-h-[44px] items-center rounded-xl vectora-gradient-bg px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
@@ -259,9 +220,7 @@ export function PortfolioShowcase({
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate font-medium text-[var(--text-muted)]">
-                      {item.category}
-                    </span>
+                    <span className="truncate font-medium text-[var(--text-muted)]">{item.industry || item.sector}</span>
                     <span className="shrink-0 rounded-md bg-[#0340F3]/10 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold text-[#0340F3]">
                       {item.resultBadge}
                     </span>
@@ -319,7 +278,7 @@ export function PortfolioShowcase({
                     {activeItem.sector}
                   </span>
                   <span className="text-[var(--text-secondary)]">
-                    {activeItem.category}
+                    {activeItem.industry || "Portfolio"}
                   </span>
                 </div>
                 <h1

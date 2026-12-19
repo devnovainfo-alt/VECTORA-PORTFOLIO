@@ -8,29 +8,61 @@ export interface EditableContent {
 }
 
 const CONTENT_PATH = path.join(process.cwd(), "src", "data", "content.json");
+const RUNTIME_CONTENT_PATH =
+  process.env.CONTENT_STORE_PATH?.trim() ||
+  path.join(process.env.TMPDIR || process.env.TEMP || "/tmp", "vectora-content.json");
 const UPLOADS_ROOT = path.join(process.cwd(), "public", "uploads");
 
-export async function readEditableContent(): Promise<EditableContent> {
-  const raw = await fs.readFile(CONTENT_PATH, "utf8");
-  const data = JSON.parse(raw) as EditableContent;
-  if (!Array.isArray(data.portfolioItems) || !Array.isArray(data.reelItems)) {
-    throw new Error("content.json invalide");
+async function readJsonFile(filePath: string): Promise<EditableContent | null> {
+  try {
+    const raw = await fs.readFile(filePath, "utf8");
+    const data = JSON.parse(raw) as EditableContent;
+    if (!Array.isArray(data.portfolioItems) || !Array.isArray(data.reelItems)) {
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
   }
-  return data;
+}
+
+export async function readEditableContent(): Promise<EditableContent> {
+  // Prefer runtime override (written by admin in serverless environments), then source file.
+  const runtime = await readJsonFile(RUNTIME_CONTENT_PATH);
+  if (runtime) return runtime;
+
+  const source = await readJsonFile(CONTENT_PATH);
+  if (source) return source;
+
+  throw new Error("content.json invalide");
 }
 
 export async function writeEditableContent(
   content: EditableContent
-): Promise<void> {
+): Promise<{ persistedTo: "source" | "runtime" }> {
   const normalized: EditableContent = {
     portfolioItems: content.portfolioItems,
     reelItems: content.reelItems,
   };
-  await fs.writeFile(
-    CONTENT_PATH,
-    `${JSON.stringify(normalized, null, 2)}\n`,
-    "utf8"
-  );
+  const payload = JSON.stringify(normalized, null, 2) + "\n";
+
+  // Local/dev: persist to source file so changes survive rebuilds.
+  try {
+    await fs.writeFile(CONTENT_PATH, payload, "utf8");
+    // Keep runtime copy in sync when it exists.
+    try {
+      await fs.mkdir(path.dirname(RUNTIME_CONTENT_PATH), { recursive: true });
+      await fs.writeFile(RUNTIME_CONTENT_PATH, payload, "utf8");
+    } catch {
+      // ignore
+    }
+    return { persistedTo: "source" };
+  } catch {
+    // Hosted/serverless: source may be read-only. Fall back to runtime temp storage.
+    await fs.mkdir(path.dirname(RUNTIME_CONTENT_PATH), { recursive: true });
+    await fs.writeFile(RUNTIME_CONTENT_PATH, payload, "utf8");
+    return { persistedTo: "runtime" };
+  }
 }
 
 export function sanitizeFileName(name: string): string {

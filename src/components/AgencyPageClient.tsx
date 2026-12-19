@@ -9,8 +9,17 @@ import { PortfolioShowcase } from "./PortfolioShowcase";
 import { PricingPacks } from "./PricingPacks";
 import { ReelsShowcase } from "./ReelsShowcase";
 import { ServicesSection } from "./ServicesSection";
+import type { PortfolioItem, ReelItem } from "@/data/portfolio";
 
-export function AgencyPageClient() {
+interface AgencyPageClientProps {
+  portfolioItems: PortfolioItem[];
+  reelItems: ReelItem[];
+}
+
+export function AgencyPageClient({
+  portfolioItems,
+  reelItems,
+}: AgencyPageClientProps) {
   const [selectedOfferSummary, setSelectedOfferSummary] = useState("");
   const [contactMessage, setContactMessage] = useState("");
 
@@ -28,8 +37,11 @@ export function AgencyPageClient() {
       <Navbar />
       <main className="flex-1">
         <HeroSection />
-        <PortfolioShowcase onRequestSimilarProject={forwardToContact} />
-        <ReelsShowcase onRequestSimilarVideo={forwardToContact} />
+        <PortfolioShowcase
+          items={portfolioItems}
+          onRequestSimilarProject={forwardToContact}
+        />
+        <ReelsShowcase items={reelItems} onRequestSimilarVideo={forwardToContact} />
         <ServicesSection />
         <PricingPacks onSelectPack={forwardToContact} />
         <ContactSection

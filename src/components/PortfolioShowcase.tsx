@@ -14,7 +14,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AGENCY_CONFIG,
-  PORTFOLIO_ITEMS,
   PORTFOLIO_SECTORS,
   type PortfolioItem,
   type PortfolioSector,
@@ -23,10 +22,12 @@ import { useModalDialog } from "@/lib/useModalDialog";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface PortfolioShowcaseProps {
+  items: PortfolioItem[];
   onRequestSimilarProject?: (projectSummary: string) => void;
 }
 
 export function PortfolioShowcase({
+  items,
   onRequestSimilarProject,
 }: PortfolioShowcaseProps) {
   const [selectedSector, setSelectedSector] = useState<PortfolioSector>("Tous");
@@ -34,10 +35,10 @@ export function PortfolioShowcase({
   const [slideIndex, setSlideIndex] = useState(0);
 
   const filteredItems = useMemo(() => {
-    return PORTFOLIO_ITEMS.filter((item) => {
+    return items.filter((item) => {
       return selectedSector === "Tous" || item.sector === selectedSector;
     });
-  }, [selectedSector]);
+  }, [items, selectedSector]);
 
   const closeModal = useCallback(() => {
     setActiveItem(null);

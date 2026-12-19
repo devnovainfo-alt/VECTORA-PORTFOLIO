@@ -204,7 +204,7 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; persistedTo?: string };
       if (!res.ok) {
         setAuthError(data.error || "Connexion refusée");
         return;
@@ -411,10 +411,12 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(content),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; persistedTo?: string };
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
       setStatus(
-        "Enregistré dans content.json. Rechargez le site public pour voir les changements."
+        data.persistedTo === "runtime"
+          ? "Enregistré (mode dynamique serveur). Les changements sont visibles sur le site."
+          : "Enregistré dans content.json. Les changements sont visibles sur le site."
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur d’enregistrement");

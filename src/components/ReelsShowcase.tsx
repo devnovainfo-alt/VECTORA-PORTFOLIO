@@ -16,7 +16,6 @@ import { useCallback, useMemo, useState } from "react";
 import {
   AGENCY_CONFIG,
   REEL_FORMATS,
-  REEL_ITEMS,
   type ReelFormat,
   type ReelItem,
 } from "@/data/portfolio";
@@ -48,18 +47,19 @@ function isDriveFolderUrl(url: string): boolean {
 }
 
 interface ReelsShowcaseProps {
+  items: ReelItem[];
   onRequestSimilarVideo?: (summary: string) => void;
 }
 
-export function ReelsShowcase({ onRequestSimilarVideo }: ReelsShowcaseProps) {
+export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcaseProps) {
   const [selectedFormat, setSelectedFormat] = useState<ReelFormat>("Tous");
   const [activeReel, setActiveReel] = useState<ReelItem | null>(null);
   const [videoMissing, setVideoMissing] = useState(false);
 
   const filteredReels = useMemo(() => {
-    if (selectedFormat === "Tous") return REEL_ITEMS;
-    return REEL_ITEMS.filter((item) => item.format === selectedFormat);
-  }, [selectedFormat]);
+    if (selectedFormat === "Tous") return items;
+    return items.filter((item) => item.format === selectedFormat);
+  }, [items, selectedFormat]);
 
   const closePlayer = useCallback(() => {
     setActiveReel(null);

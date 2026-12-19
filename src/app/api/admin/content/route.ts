@@ -45,17 +45,17 @@ export async function PUT(request: Request) {
   }
 
   try {
-    await writeEditableContent({
+    const result = await writeEditableContent({
       portfolioItems: body.portfolioItems,
       reelItems: body.reelItems,
     });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, persistedTo: result.persistedTo });
   } catch (error) {
     console.error("[admin/content PUT]", error);
     return NextResponse.json(
       {
         error:
-          "Écriture impossible. L’admin doit tourner en local (écriture disque).",
+          "Écriture impossible. Vérifiez les permissions du serveur ou configurez un stockage externe.",
       },
       { status: 500 }
     );

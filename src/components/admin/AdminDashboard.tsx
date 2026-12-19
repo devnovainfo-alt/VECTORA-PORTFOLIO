@@ -78,6 +78,22 @@ function linkPlaceholder(kind: LinkKind): string {
   }
 }
 
+async function readJsonResponse<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  if (!text) return {} as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    const snippet = text.replace(/\s+/g, " ").trim().slice(0, 180);
+    if (res.status === 413) {
+      throw new Error(
+        "Fichier ou contenu trop volumineux pour le serveur. Réduisez la taille des images puis réessayez."
+      );
+    }
+    throw new Error(snippet || `Erreur serveur (${res.status})`);
+  }
+}
+
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -91,29 +107,96 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Impossible de lire l'image"));
+    img.src = src;
+  });
+}
+
+async function fileToOptimizedDataUrl(file: File): Promise<string> {
+  if (!file.type.startsWith("image/")) return readFileAsDataUrl(file);
+  if (file.type === "image/svg+xml" || file.type === "image/gif") {
+    return readFileAsDataUrl(file);
+  }
+
+  const dataUrl = await readFileAsDataUrl(file);
+  try {
+    const img = await loadImage(dataUrl);
+    const maxDim = 1280;
+    let { width, height } = img;
+    const scale = Math.min(1, maxDim / Math.max(width, height));
+    width = Math.max(1, Math.round(width * scale));
+    height = Math.max(1, Math.round(height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return dataUrl;
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const preferred = file.type === "image/png" ? "image/webp" : "image/jpeg";
+    const quality = 0.78;
+    let out = canvas.toDataURL(preferred, quality);
+    if (!out.startsWith("data:" + preferred)) {
+      out = canvas.toDataURL("image/jpeg", quality);
+    }
+    // If still heavy, reduce quality/size to keep content.json payload manageable.
+    if (out.length > 450000) {
+      out = canvas.toDataURL("image/jpeg", 0.68);
+    }
+    if (out.length > 450000) {
+      const smallCanvas = document.createElement("canvas");
+      const s = Math.min(1, 960 / Math.max(width, height));
+      smallCanvas.width = Math.max(1, Math.round(width * s));
+      smallCanvas.height = Math.max(1, Math.round(height * s));
+      const sctx = smallCanvas.getContext("2d");
+      if (sctx) {
+        sctx.drawImage(img, 0, 0, smallCanvas.width, smallCanvas.height);
+        out = smallCanvas.toDataURL("image/jpeg", 0.68);
+      }
+    }
+    return out.length < dataUrl.length * 0.98 ? out : dataUrl;
+  } catch {
+    return dataUrl;
+  }
+}
+
 async function uploadFile(
   file: File,
   itemId: string,
   kind: "cover" | "slide" | "misc"
 ): Promise<string> {
   // Try server upload first (saves under public/uploads when running locally).
-  // Fall back to a client-side data URL when storage is read-only (hosted admin).
+  // If server returns an embedded/raw data URL or upload fails, use an optimized
+  // client-side data URL for images to keep admin saves small.
   try {
     const form = new FormData();
     form.append("file", file);
     form.append("itemId", itemId);
     form.append("kind", kind);
     const res = await fetch("/api/admin/upload", { method: "POST", body: form });
-    const data = (await res.json()) as {
+    const data = await readJsonResponse<{
       path?: string;
       error?: string;
       embedded?: boolean;
-    };
-    if (res.ok && data.path) return data.path;
+    }>(res);
+
+    if (res.ok && data.path) {
+      const isEmbeddedDataUrl =
+        data.embedded === true || data.path.startsWith("data:");
+      if (isEmbeddedDataUrl && file.type.startsWith("image/")) {
+        return fileToOptimizedDataUrl(file);
+      }
+      return data.path;
+    }
     throw new Error(data.error || "Échec de l'upload");
   } catch (err) {
     if (file.type.startsWith("image/")) {
-      return readFileAsDataUrl(file);
+      return fileToOptimizedDataUrl(file);
     }
     throw err instanceof Error ? err : new Error("Échec de l'upload");
   }
@@ -146,7 +229,7 @@ export function AdminDashboard() {
         setAuthenticated(false);
         return;
       }
-      const data = (await res.json()) as EditableContent & { error?: string };
+      const data = await readJsonResponse<EditableContent & { error?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Chargement impossible");
       setContent({
         portfolioItems: data.portfolioItems,
@@ -168,7 +251,7 @@ export function AdminDashboard() {
     (async () => {
       try {
         const res = await fetch("/api/admin/auth");
-        const data = (await res.json()) as { authenticated?: boolean };
+        const data = await readJsonResponse<{ authenticated?: boolean }>(res);
         if (cancelled) return;
         setAuthenticated(Boolean(data.authenticated));
         if (data.authenticated) await loadContent();
@@ -204,7 +287,7 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = (await res.json()) as { error?: string; persistedTo?: string };
+      const data = await readJsonResponse<{ error?: string; persistedTo?: string }>(res);
       if (!res.ok) {
         setAuthError(data.error || "Connexion refusée");
         return;
@@ -411,7 +494,7 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(content),
       });
-      const data = (await res.json()) as { error?: string; persistedTo?: string };
+      const data = await readJsonResponse<{ error?: string; persistedTo?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
       setStatus(
         data.persistedTo === "runtime"

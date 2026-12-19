@@ -13,26 +13,48 @@ const RUNTIME_CONTENT_PATH =
   path.join(process.env.TMPDIR || process.env.TEMP || "/tmp", "vectora-content.json");
 const UPLOADS_ROOT = path.join(process.cwd(), "public", "uploads");
 
+const IS_SERVERLESS_RUNTIME =
+  !!process.env.VERCEL ||
+  !!process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  !!process.env.K_SERVICE;
+
+function isValidContent(data: unknown): data is EditableContent {
+  if (!data || typeof data !== "object") return false;
+  const d = data as Record<string, unknown>;
+  return Array.isArray(d.portfolioItems) && Array.isArray(d.reelItems);
+}
+
 async function readJsonFile(filePath: string): Promise<EditableContent | null> {
   try {
     const raw = await fs.readFile(filePath, "utf8");
-    const data = JSON.parse(raw) as EditableContent;
-    if (!Array.isArray(data.portfolioItems) || !Array.isArray(data.reelItems)) {
-      return null;
-    }
-    return data;
+    const data = JSON.parse(raw) as unknown;
+    return isValidContent(data) ? data : null;
   } catch {
     return null;
   }
 }
 
-export async function readEditableContent(): Promise<EditableContent> {
-  // Prefer runtime override (written by admin in serverless environments), then source file.
-  const runtime = await readJsonFile(RUNTIME_CONTENT_PATH);
-  if (runtime) return runtime;
+async function removeFileIfExists(filePath: string): Promise<void> {
+  try {
+    await fs.unlink(filePath);
+  } catch {
+    // ignore
+  }
+}
 
+export async function readEditableContent(): Promise<EditableContent> {
   const source = await readJsonFile(CONTENT_PATH);
-  if (source) return source;
+  const runtime = await readJsonFile(RUNTIME_CONTENT_PATH);
+
+  // On serverless (Vercel), source bundle can be stale/read-only, so prefer runtime override.
+  if (IS_SERVERLESS_RUNTIME) {
+    if (runtime) return runtime;
+    if (source) return source;
+  } else {
+    // Local/dev: source file is the source of truth.
+    if (source) return source;
+    if (runtime) return runtime;
+  }
 
   throw new Error("content.json invalide");
 }
@@ -49,13 +71,8 @@ export async function writeEditableContent(
   // Local/dev: persist to source file so changes survive rebuilds.
   try {
     await fs.writeFile(CONTENT_PATH, payload, "utf8");
-    // Keep runtime copy in sync when it exists.
-    try {
-      await fs.mkdir(path.dirname(RUNTIME_CONTENT_PATH), { recursive: true });
-      await fs.writeFile(RUNTIME_CONTENT_PATH, payload, "utf8");
-    } catch {
-      // ignore
-    }
+    // Avoid stale runtime override shadowing source on next reads.
+    await removeFileIfExists(RUNTIME_CONTENT_PATH);
     return { persistedTo: "source" };
   } catch {
     // Hosted/serverless: source may be read-only. Fall back to runtime temp storage.

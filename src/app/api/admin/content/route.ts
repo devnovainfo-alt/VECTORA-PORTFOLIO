@@ -16,7 +16,7 @@ export async function GET() {
 
   try {
     const content = await readEditableContent();
-    return NextResponse.json(content);
+    return NextResponse.json(content, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[admin/content GET]", error);
     return NextResponse.json(
@@ -54,11 +54,12 @@ export async function PUT(request: Request) {
     // Ensure home page reflects admin updates immediately.
     try {
       revalidatePath("/");
+      revalidatePath("/admin");
     } catch (revalidateError) {
       console.warn("[admin/content PUT] revalidatePath failed", revalidateError);
     }
 
-    return NextResponse.json({ ok: true, persistedTo: result.persistedTo });
+    return NextResponse.json({ ok: true, persistedTo: result.persistedTo }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[admin/content PUT]", error);
     return NextResponse.json(

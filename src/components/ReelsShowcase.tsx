@@ -151,18 +151,27 @@ export function ReelsShowcase({ onRequestSimilarVideo }: ReelsShowcaseProps) {
                       isVertical ? "aspect-[9/16]" : "aspect-video"
                     }`}
                   >
-                    <Image
-                      src={reel.poster}
-                      alt={reel.title}
-                      fill
-                      unoptimized
-                      sizes={
-                        isVertical
-                          ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          : "(max-width: 640px) 100vw, 50vw"
-                      }
-                      className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                    />
+                    {reel.poster.startsWith("data:") ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={reel.poster}
+                        alt={reel.title}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <Image
+                        src={reel.poster || "/placeholder.svg"}
+                        alt={reel.title}
+                        fill
+                        unoptimized
+                        sizes={
+                          isVertical
+                            ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                            : "(max-width: 640px) 100vw, 50vw"
+                        }
+                        className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                    )}
                   </div>
 
                   {/* Top Metadata Pills */}
@@ -317,14 +326,23 @@ export function ReelsShowcase({ onRequestSimilarVideo }: ReelsShowcaseProps) {
                         : "aspect-video"
                     }`}
                   >
-                    <Image
-                      src={activeReel.poster}
-                      alt={activeReel.title}
-                      fill
-                      unoptimized
-                      sizes="340px"
-                      className="object-cover opacity-35"
-                    />
+                    {activeReel.poster.startsWith("data:") ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={activeReel.poster}
+                        alt={activeReel.title}
+                        className="absolute inset-0 h-full w-full object-cover opacity-35"
+                      />
+                    ) : (
+                      <Image
+                        src={activeReel.poster || "/placeholder.svg"}
+                        alt={activeReel.title}
+                        fill
+                        unoptimized
+                        sizes="340px"
+                        className="object-cover opacity-35"
+                      />
+                    )}
                     <div className="relative z-10 flex flex-col items-center">
                       <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl vectora-gradient-bg text-white shadow-lg">
                         <Film className="h-6 w-6" aria-hidden="true" />

@@ -188,14 +188,23 @@ export function PortfolioShowcase({
                   aria-label={`Ouvrir l'aperçu de ${item.title}`}
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden">
-                    <Image
-                      src={item.slides[0]?.image ?? ""}
-                      alt={item.title}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                    />
+                    {(item.slides[0]?.image ?? "").startsWith("data:") ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.slides[0]?.image ?? ""}
+                        alt={item.title}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <Image
+                        src={item.slides[0]?.image || "/placeholder.svg"}
+                        alt={item.title}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                    )}
                   </div>
 
                   {/* Top Badges */}
@@ -220,7 +229,7 @@ export function PortfolioShowcase({
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate font-medium text-[var(--text-muted)]">{item.industry || item.sector}</span>
+                    <span className="truncate font-medium text-[var(--text-muted)]">{item.sector}</span>
                     <span className="shrink-0 rounded-md bg-[#0340F3]/10 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold text-[#0340F3]">
                       {item.resultBadge}
                     </span>
@@ -278,7 +287,7 @@ export function PortfolioShowcase({
                     {activeItem.sector}
                   </span>
                   <span className="text-[var(--text-secondary)]">
-                    {activeItem.industry || "Portfolio"}
+                    {activeItem.category}
                   </span>
                 </div>
                 <h1
@@ -304,14 +313,23 @@ export function PortfolioShowcase({
               {/* Slide Viewer */}
               <div className="relative flex flex-col justify-between bg-[#050811] p-4 sm:p-6 lg:col-span-8">
                 <div className="relative flex h-[52dvh] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#080E23]">
-                  <Image
-                    src={activeSlide.image}
-                    alt={`${activeItem.title} — ${activeSlide.title}`}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 1024px) 95vw, 700px"
-                    className="object-contain p-2"
-                  />
+                  {activeSlide.image.startsWith("data:") ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={activeSlide.image}
+                      alt={`${activeItem.title} - ${activeSlide.title}`}
+                      className="absolute inset-0 h-full w-full object-contain p-2"
+                    />
+                  ) : (
+                    <Image
+                      src={activeSlide.image || "/placeholder.svg"}
+                      alt={`${activeItem.title} - ${activeSlide.title}`}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 1024px) 95vw, 700px"
+                      className="object-contain p-2"
+                    />
+                  )}
 
                   {totalSlides > 1 && (
                     <>
@@ -361,14 +379,23 @@ export function PortfolioShowcase({
                               : "border-white/10 opacity-55 hover:opacity-90"
                           }`}
                         >
-                          <Image
-                            src={slide.image}
-                            alt=""
-                            fill
-                            unoptimized
-                            sizes="64px"
-                            className="object-cover"
-                          />
+                          {slide.image.startsWith("data:") ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={slide.image}
+                              alt=""
+                              className="absolute inset-0 h-full w-full object-cover"
+                            />
+                          ) : (
+                            <Image
+                              src={slide.image || "/placeholder.svg"}
+                              alt=""
+                              fill
+                              unoptimized
+                              sizes="64px"
+                              className="object-cover"
+                            />
+                          )}
                         </button>
                       ))}
                     </div>

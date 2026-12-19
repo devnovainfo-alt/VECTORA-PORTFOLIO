@@ -54,20 +54,38 @@ export async function POST(request: Request) {
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
-    const saved = await saveUploadBuffer({
-      kind,
-      itemId,
-      originalName: file.name || `${kind}.png`,
-      buffer,
-    });
-    return NextResponse.json({
-      ok: true,
-      path: saved.publicPath,
-    });
+    try {
+      const saved = await saveUploadBuffer({
+        kind,
+        itemId,
+        originalName: file.name || `${kind}.png`,
+        buffer,
+      });
+      return NextResponse.json({
+        ok: true,
+        path: saved.publicPath,
+      });
+    } catch (diskError) {
+      // Serverless/read-only environments can't write to public/uploads.
+      // Fall back to embedding images as data URLs so local import still works.
+      if (!file.type?.startsWith("image/")) {
+        throw diskError;
+      }
+      const mime = file.type || "image/png";
+      const dataUrl = `data:${mime};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({
+        ok: true,
+        path: dataUrl,
+        embedded: true,
+      });
+    }
   } catch (error) {
     console.error("[admin/upload]", error);
     return NextResponse.json(
-      { error: "Échec de l’upload (écriture disque locale requise)" },
+      {
+        error:
+          "Échec de l'upload. En local, vérifiez les permissions d'écriture. En hébergement, seuls les images sont importables (mode intégré).",
+      },
       { status: 500 }
     );
   }

@@ -78,23 +78,46 @@ function linkPlaceholder(kind: LinkKind): string {
   }
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result === "string") resolve(result);
+      else reject(new Error("Lecture du fichier impossible"));
+    };
+    reader.onerror = () => reject(new Error("Lecture du fichier impossible"));
+    reader.readAsDataURL(file);
+  });
+}
+
 async function uploadFile(
   file: File,
   itemId: string,
   kind: "cover" | "slide" | "misc"
 ): Promise<string> {
-  const form = new FormData();
-  form.append("file", file);
-  form.append("itemId", itemId);
-  form.append("kind", kind);
-  const res = await fetch("/api/admin/upload", { method: "POST", body: form });
-  const data = (await res.json()) as { path?: string; error?: string };
-  if (!res.ok || !data.path) {
-    throw new Error(data.error || "Échec de l’upload");
+  // Try server upload first (saves under public/uploads when running locally).
+  // Fall back to a client-side data URL when storage is read-only (hosted admin).
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("itemId", itemId);
+    form.append("kind", kind);
+    const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+    const data = (await res.json()) as {
+      path?: string;
+      error?: string;
+      embedded?: boolean;
+    };
+    if (res.ok && data.path) return data.path;
+    throw new Error(data.error || "Échec de l'upload");
+  } catch (err) {
+    if (file.type.startsWith("image/")) {
+      return readFileAsDataUrl(file);
+    }
+    throw err instanceof Error ? err : new Error("Échec de l'upload");
   }
-  return data.path;
 }
-
 export function AdminDashboard() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -805,9 +828,8 @@ export function AdminDashboard() {
                         />
                       </label>
                       <p className="text-xs text-[var(--text-muted)]">
-                        Upload → <code>public/uploads/covers/…</code> puis
-                        champ <code>poster</code> mis à jour. Enregistrez pour
-                        persister.
+                        Importez l&apos;image depuis votre disque (ou collez un
+                        chemin/URL), puis cliquez sur Enregistrer pour appliquer.
                       </p>
                     </div>
                   </div>
@@ -858,8 +880,8 @@ export function AdminDashboard() {
                   </div>
                   <p className="mt-2 text-xs text-[var(--text-muted)]">
                     Drive dossier vs fichier est détecté via l’URL (comme sur le
-                    site public). Type interne :{" "}
-                    <code>{selectedReel.videoType}</code>.
+                    site public).
+
                   </p>
                 </div>
               </section>
@@ -1107,7 +1129,7 @@ export function AdminDashboard() {
                           </Field>
                           <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm font-medium hover:border-[var(--border-strong)]">
                             <Upload className="h-4 w-4" />
-                            Importer une image
+                            Importer depuis le disque
                             <input
                               type="file"
                               accept="image/*"

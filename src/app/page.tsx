@@ -9,8 +9,8 @@ export default async function HomePage() {
 
   return (
     <AgencyPageClient
-      portfolioItems={content.portfolioItems}
-      reelItems={content.reelItems}
+      initialPortfolioItems={content.portfolioItems}
+      initialReelItems={content.reelItems}
     />
   );
 }

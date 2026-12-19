@@ -496,6 +496,9 @@ export function AdminDashboard() {
       });
       const data = await readJsonResponse<{ error?: string; persistedTo?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
+      try {
+        localStorage.setItem("vectora_content_override", JSON.stringify({ savedAt: Date.now(), content }));
+      } catch { /* ignore */ }
       setStatus(
         data.persistedTo === "runtime"
           ? "Enregistré. Les changements sont visibles sur la page d’accueil."

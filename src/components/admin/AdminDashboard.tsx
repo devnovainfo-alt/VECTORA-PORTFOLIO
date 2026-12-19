@@ -415,8 +415,8 @@ export function AdminDashboard() {
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
       setStatus(
         data.persistedTo === "runtime"
-          ? "Enregistré (mode dynamique serveur). Les changements sont visibles sur le site."
-          : "Enregistré dans content.json. Les changements sont visibles sur le site."
+          ? "Enregistré. Les changements sont visibles sur la page d’accueil."
+          : "Enregistré dans content.json. Les changements sont visibles sur la page d’accueil."
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur d’enregistrement");

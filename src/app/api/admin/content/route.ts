@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
   readEditableContent,
@@ -49,6 +50,14 @@ export async function PUT(request: Request) {
       portfolioItems: body.portfolioItems,
       reelItems: body.reelItems,
     });
+
+    // Ensure home page reflects admin updates immediately.
+    try {
+      revalidatePath("/");
+    } catch (revalidateError) {
+      console.warn("[admin/content PUT] revalidatePath failed", revalidateError);
+    }
+
     return NextResponse.json({ ok: true, persistedTo: result.persistedTo });
   } catch (error) {
     console.error("[admin/content PUT]", error);

@@ -2,11 +2,11 @@
   "portfolioItems": [
     {
       "id": "maquette-medical-premium",
-      "title": "Maquette Site & Prise de RDV ? Clinique M?dicale",
-      "client": "Clinique M?dicale (Alger)",
+      "title": "Maquette Site & Prise de RDV — Clinique Médicale",
+      "client": "Clinique Médicale (Alger)",
       "category": "Maquettes Web & Mobile (UI/UX Figma)",
-      "sector": "Cabinet m?dical",
-      "objective": "Interface premium rassurante avec prise de rendez-vous rapide et pr?sentation des services.",
+      "sector": "Cabinet médical",
+      "objective": "Interface premium rassurante avec prise de rendez-vous rapide et présentation des services.",
       "resultBadge": "+210% demandes RDV",
       "deliverables": [
         "Design System Figma",
@@ -20,33 +20,33 @@
           "id": "med-1",
           "image": "https://lh3.googleusercontent.com/d/1rUVIApX1sDoyrdb8Ow3fqlLDXfI9NLlv=w1600",
           "title": "Hero & prise de rendez-vous",
-          "caption": "Accueil clair avec CTA WhatsApp et mise en avant du m?decin."
+          "caption": "Accueil clair avec CTA WhatsApp et mise en avant du médecin."
         },
         {
           "id": "med-2",
           "image": "https://lh3.googleusercontent.com/d/1KX5Aw6m3AWv7a4IRujtDynDO8fQ2it1L=w1600",
           "title": "Services & parcours patient",
-          "caption": "Pr?sentation structur?e des soins et preuves de confiance."
+          "caption": "Présentation structurée des soins et preuves de confiance."
         },
         {
           "id": "med-3",
           "image": "https://lh3.googleusercontent.com/d/1FZjzYXn-PuQZJv6GX4oDRZ7o2uWeSpNu=w1600",
           "title": "Version mobile",
-          "caption": "Parcours mobile-first optimis? conversion."
+          "caption": "Parcours mobile-first optimisé conversion."
         }
       ]
     },
     {
       "id": "carrousel-beaute-glow",
-      "title": "Carrousel ?ducatif ? Institut Beaut?",
-      "client": "Institut Beaut? (Alger)",
-      "category": "Carrousels R?seaux Sociaux",
-      "sector": "Beaut? & Esth?tique",
-      "objective": "?duquer et convertir l'audience autour d'un protocole soin signature.",
+      "title": "Carrousel Éducatif — Institut Beauté",
+      "client": "Institut Beauté (Alger)",
+      "category": "Carrousels Réseaux Sociaux",
+      "sector": "Beauté & Esthétique",
+      "objective": "Éduquer et convertir l'audience autour d'un protocole soin signature.",
       "resultBadge": "+190% DM",
       "deliverables": [
         "Carrousel 5 slides",
-        "D?clinaison story",
+        "Déclinaison story",
         "Copywriting FR/AR"
       ],
       "aspectRatio": "4/5",
@@ -56,29 +56,29 @@
           "id": "bea-1",
           "image": "https://lh3.googleusercontent.com/d/1MzN9M_RUK4096fs6cMw3_KDL73cUmV0k=w1600",
           "title": "Hook visuel",
-          "caption": "Accroche forte orient?e r?sultat."
+          "caption": "Accroche forte orientée résultat."
         },
         {
           "id": "bea-2",
           "image": "https://lh3.googleusercontent.com/d/17fauQN6sNCRwM2p4aWdEiUu8VBV3hngB=w1600",
-          "title": "?tapes du protocole",
-          "caption": "P?dagogie claire et premium."
+          "title": "Étapes du protocole",
+          "caption": "Pédagogie claire et premium."
         },
         {
           "id": "bea-3",
           "image": "https://lh3.googleusercontent.com/d/1hK_xTU0bk4ZCKWZRkJcuFxvZL4C3AC0K=w1600",
           "title": "Offre & CTA",
-          "caption": "Appel ? l'action prise de RDV."
+          "caption": "Appel à l'action prise de RDV."
         }
       ]
     },
     {
       "id": "print-restaurant-menu",
-      "title": "Menu & Supports Print ? Restaurant",
+      "title": "Menu & Supports Print — Restaurant",
       "client": "Restaurant Premium (Alger)",
       "category": "Supports Print (Flyers, Menus)",
       "sector": "Restaurant",
-      "objective": "Sublimer la carte et booster le panier moyen avec un support ?l?gant.",
+      "objective": "Sublimer la carte et booster le panier moyen avec un support élégant.",
       "resultBadge": "+28% panier moyen",
       "deliverables": [
         "Menu print",
@@ -98,17 +98,17 @@
           "id": "res-2",
           "image": "https://lh3.googleusercontent.com/d/1fk4HabgBuG8vmg1LjJxGVH7gbvxJGrpZ=w1600",
           "title": "Mise en page plats",
-          "caption": "Hi?rarchie claire des offres."
+          "caption": "Hiérarchie claire des offres."
         }
       ]
     },
     {
       "id": "maquette-voyage-booking",
-      "title": "Maquette Plateforme Voyage ? R?servation",
+      "title": "Maquette Plateforme Voyage — Réservation",
       "client": "Agence Voyage (Alger)",
       "category": "Maquettes Web & Mobile (UI/UX Figma)",
-      "sector": "H?tel & Voyage",
-      "objective": "Simplifier la recherche de s?jours et la demande de devis WhatsApp.",
+      "sector": "Hôtel & Voyage",
+      "objective": "Simplifier la recherche de séjours et la demande de devis WhatsApp.",
       "resultBadge": "x3 demandes de devis",
       "deliverables": [
         "UX recherche",
@@ -127,14 +127,14 @@
         {
           "id": "voy-2",
           "image": "https://lh3.googleusercontent.com/d/1hvFlfURB-TvXJ4Js_JprK_fN1pYYpIyA=w1600",
-          "title": "Fiche s?jour",
-          "caption": "Pr?sentation claire des inclusions."
+          "title": "Fiche séjour",
+          "caption": "Présentation claire des inclusions."
         }
       ]
     },
     {
       "id": "branding-immo-luxe",
-      "title": "Branding Immobilier ? Identit? Premium",
+      "title": "Branding Immobilier — Identité Premium",
       "client": "Promoteur Immobilier",
       "category": "Branding & Logos",
       "sector": "Immobilier",
@@ -152,28 +152,28 @@
           "id": "immo-1",
           "image": "https://lh3.googleusercontent.com/d/1lj383TH2BSW1rkPnfAv27bQLFo18i4ue=w1600",
           "title": "Logo & palette",
-          "caption": "Identit? g?om?trique et ?l?gante."
+          "caption": "Identité géométrique et élégante."
         },
         {
           "id": "immo-2",
           "image": "https://lh3.googleusercontent.com/d/1Twgrbuzvo5aqr3fCHJIRN3x3zpH39iGF=w1600",
-          "title": "D?clinaisons",
+          "title": "Déclinaisons",
           "caption": "Papeterie et supports de vente."
         }
       ]
     },
     {
       "id": "maquette-ecom-dz",
-      "title": "Maquette E-commerce DZ ? Checkout Local",
-      "client": "E-commerce (Alg?rie)",
+      "title": "Maquette E-commerce DZ — Checkout Local",
+      "client": "E-commerce (Algérie)",
       "category": "Maquettes Web & Mobile (UI/UX Figma)",
       "sector": "E-commerce",
-      "objective": "Tunnel d'achat rapide adapt? au march? alg?rien avec livraison wilaya.",
+      "objective": "Tunnel d'achat rapide adapté au marché algérien avec livraison wilaya.",
       "resultBadge": "Taux conversion 4.6%",
       "deliverables": [
         "UI kit",
         "Checkout 1 page",
-        "Int?gration paiement local"
+        "Intégration paiement local"
       ],
       "aspectRatio": "4/3",
       "featured": true,
@@ -182,27 +182,27 @@
           "id": "eco-1",
           "image": "https://lh3.googleusercontent.com/d/1SDvBhsoQPqEYkukme9tihaSa8FPNR6c2=w1600",
           "title": "Catalogue produit",
-          "caption": "Fiches produits orient?es conversion."
+          "caption": "Fiches produits orientées conversion."
         },
         {
           "id": "eco-2",
           "image": "https://lh3.googleusercontent.com/d/1ly_zJ8bsfvMacti6wkNjDEqmX1WW2V07=w1600",
           "title": "Checkout wilaya",
-          "caption": "Livraison et paiement simplifi?s."
+          "caption": "Livraison et paiement simplifiés."
         }
       ]
     },
     {
       "id": "carrousel-formation-inscription",
-      "title": "Carrousel Inscription ? Centre de Formation",
+      "title": "Carrousel Inscription — Centre de Formation",
       "client": "Centre de Formation",
-      "category": "Carrousels R?seaux Sociaux",
-      "sector": "?ducation",
-      "objective": "G?n?rer des inscriptions via des carrousels clairs orient?s b?n?fices.",
+      "category": "Carrousels Réseaux Sociaux",
+      "sector": "Éducation",
+      "objective": "Générer des inscriptions via des carrousels clairs orientés bénéfices.",
       "resultBadge": "+160 leads",
       "deliverables": [
-        "S?rie carrousels",
-        "Templates r?utilisables",
+        "Série carrousels",
+        "Templates réutilisables",
         "Copywriting"
       ],
       "aspectRatio": "4/5",
@@ -212,26 +212,26 @@
           "id": "edu-1",
           "image": "https://lh3.googleusercontent.com/d/1VQ_kp4RAEIaZm_KSvluOoL6LpYsYLcP_=w1600",
           "title": "Promesse formation",
-          "caption": "Accroche b?n?fice + cr?dibilit?."
+          "caption": "Accroche bénéfice + crédibilité."
         },
         {
           "id": "edu-2",
           "image": "https://lh3.googleusercontent.com/d/1XA4ysyu12hNfwhrcdDyWb2pgKC7Bw3Ai=w1600",
           "title": "Programme & CTA",
-          "caption": "Modules et appel ? l'action."
+          "caption": "Modules et appel à l'action."
         }
       ]
     },
     {
       "id": "branding-beaute-cosmetic",
-      "title": "Branding & Packaging ? Cosm?tique",
-      "client": "Marque Cosm?tique",
+      "title": "Branding & Packaging — Cosmétique",
+      "client": "Marque Cosmétique",
       "category": "Branding & Logos",
-      "sector": "Beaut? & Esth?tique",
-      "objective": "Moderniser l'identit? pour le retail et la vente en ligne.",
+      "sector": "Beauté & Esthétique",
+      "objective": "Moderniser l'identité pour le retail et la vente en ligne.",
       "resultBadge": "+165% ventes",
       "deliverables": [
-        "Identit? de marque",
+        "Identité de marque",
         "Packaging",
         "Kit social media"
       ],
@@ -248,17 +248,17 @@
           "id": "cos-2",
           "image": "https://lh3.googleusercontent.com/d/1i-LIV-GbF5uvqLb-9b1bU8VHQgueS2-T=w1600",
           "title": "Packaging",
-          "caption": "Mockups produits pr?ts ? lancer."
+          "caption": "Mockups produits prêts à lancer."
         }
       ]
     },
     {
       "id": "maquette-site-corporate",
-      "title": "Maquette Site Corporate ? Services B2B",
+      "title": "Maquette Site Corporate — Services B2B",
       "client": "Entreprise de Services",
       "category": "Maquettes Web & Mobile (UI/UX Figma)",
-      "sector": "?ducation",
-      "objective": "Site vitrine clair qui pr?sente l'offre et g?n?re des demandes de devis.",
+      "sector": "Éducation",
+      "objective": "Site vitrine clair qui présente l'offre et génère des demandes de devis.",
       "resultBadge": "+95% demandes devis",
       "deliverables": [
         "Maquette web",
@@ -278,7 +278,7 @@
           "id": "corp-2",
           "image": "https://lh3.googleusercontent.com/d/1nvknt5vitKG2lqTXwIUBqK5psjkow8Ji=w1600",
           "title": "Services & preuves",
-          "caption": "Sections confiance et r?sultats."
+          "caption": "Sections confiance et résultats."
         },
         {
           "id": "corp-3",
@@ -290,11 +290,11 @@
     },
     {
       "id": "carrousel-immo-projet",
-      "title": "Carrousel Projet Immobilier ? Lancement",
-      "client": "R?sidence Immobili?re",
-      "category": "Carrousels R?seaux Sociaux",
+      "title": "Carrousel Projet Immobilier — Lancement",
+      "client": "Résidence Immobilière",
+      "category": "Carrousels Réseaux Sociaux",
       "sector": "Immobilier",
-      "objective": "Pr?senter un projet immobilier et g?n?rer des visites sur WhatsApp.",
+      "objective": "Présenter un projet immobilier et générer des visites sur WhatsApp.",
       "resultBadge": "+60 demandes",
       "deliverables": [
         "Carrousel lancement",
@@ -314,28 +314,28 @@
           "id": "imp-2",
           "image": "https://lh3.googleusercontent.com/d/1N0PnI-c1qt84qkMWfMf4equQm8vB86oB=w1600",
           "title": "Plans & avantages",
-          "caption": "Arguments cl?s et localisation."
+          "caption": "Arguments clés et localisation."
         },
         {
           "id": "imp-3",
           "image": "https://lh3.googleusercontent.com/d/1P4xLCEDYTuiUvrRQ0Ob0adORUoveYowX=w1600",
           "title": "CTA visite",
-          "caption": "Appel ? l'action r?servation visite."
+          "caption": "Appel à l'action réservation visite."
         }
       ]
     },
     {
       "id": "print-campagne-sponsor",
       "title": "Supports Campagne & Sponsoring",
-      "client": "Marque & ?v?nement",
+      "client": "Marque & Événement",
       "category": "Supports Print (Flyers, Menus)",
       "sector": "E-commerce",
-      "objective": "D?cliner une campagne visuelle coh?rente sur supports print et social.",
-      "resultBadge": "Visibilit? renforc?e",
+      "objective": "Décliner une campagne visuelle cohérente sur supports print et social.",
+      "resultBadge": "Visibilité renforcée",
       "deliverables": [
         "Affiches",
         "Flyers",
-        "D?clinaisons digitales"
+        "Déclinaisons digitales"
       ],
       "aspectRatio": "4/3",
       "featured": false,
@@ -349,18 +349,18 @@
         {
           "id": "spo-2",
           "image": "https://lh3.googleusercontent.com/d/1MtArM02z5rT0Cv56k2RNDrUOR7yGVygC=w1600",
-          "title": "D?clinaisons",
-          "caption": "Coh?rence multi-supports."
+          "title": "Déclinaisons",
+          "caption": "Cohérence multi-supports."
         }
       ]
     },
     {
       "id": "maquette-landing-offre",
-      "title": "Landing Page Offre ? Conversion Ads",
+      "title": "Landing Page Offre — Conversion Ads",
       "client": "Business Local",
       "category": "Maquettes Web & Mobile (UI/UX Figma)",
       "sector": "Restaurant",
-      "objective": "Landing page orient?e conversion pour campagnes Meta/TikTok Ads.",
+      "objective": "Landing page orientée conversion pour campagnes Meta/TikTok Ads.",
       "resultBadge": "CPA -30%",
       "deliverables": [
         "Landing page",
@@ -379,7 +379,7 @@
         {
           "id": "lan-2",
           "image": "https://lh3.googleusercontent.com/d/1sXMmbKP6f3fLzCfDpGUMas158ixRRGiV=w1600",
-          "title": "Preuves & b?n?fices",
+          "title": "Preuves & bénéfices",
           "caption": "Arguments de conversion."
         },
         {
@@ -394,240 +394,240 @@
   "reelItems": [
     {
       "id": "reel-ecole-formation",
-      "title": "Shooting Promo ? ?cole de Formation",
-      "client": "?cole de Formation",
-      "sector": "?ducation",
+      "title": "Shooting Promo — École de Formation",
+      "client": "École de Formation",
+      "sector": "Éducation",
       "format": "Reels 9:16",
       "duration": "0:32",
       "viewsBadge": "420K vues",
       "resultMetric": "+180 inscriptions",
-      "objective": "Reel dynamique mettant en avant les formations, l'ambiance et les r?sultats des ?tudiants.",
-      "equipment": "Cam?ra 4K ? Gimbal ? Lumi?re studio",
+      "objective": "Reel dynamique mettant en avant les formations, l'ambiance et les résultats des étudiants.",
+      "equipment": "Caméra 4K · Gimbal · Lumière studio",
       "poster": "https://lh3.googleusercontent.com/d/1gNYbdx1QLVLg76Ko4hKmEV-fP_jxxV8r=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1HkZ-ipktW9iNnswXRe9RcIIVCIlETaon/view?usp=drive_link"
     },
     {
       "id": "reel-restaurant-signature",
-      "title": "Signature Culinaire & Ambiance ? Restaurant",
+      "title": "Signature Culinaire & Ambiance — Restaurant",
       "client": "Restaurant Signature",
       "sector": "Restaurant",
       "format": "Reels 9:16",
       "duration": "0:28",
       "viewsBadge": "980K vues",
-      "resultMetric": "R?servations compl?tes",
-      "objective": "Plans foodporn et ambiance immersive pour d?clencher la r?servation.",
-      "equipment": "Sony A7S III ? Macro 90mm ? ?clairage Aputure",
+      "resultMetric": "Réservations complètes",
+      "objective": "Plans foodporn et ambiance immersive pour déclencher la réservation.",
+      "equipment": "Sony A7S III · Macro 90mm · Éclairage Aputure",
       "poster": "https://lh3.googleusercontent.com/d/1SAgdrLDQvZwTTaa8O9n1uaCjvDTM7-XI=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1L_OQ994SQIO5jU3Qqci32ntasYeY4QYz/view?usp=drive_link"
     },
     {
       "id": "reel-beaute-institut",
-      "title": "Glow & Transformation ? Institut Beaut?",
-      "client": "Institut Beaut?",
-      "sector": "Beaut? & Esth?tique",
+      "title": "Glow & Transformation — Institut Beauté",
+      "client": "Institut Beauté",
+      "sector": "Beauté & Esthétique",
       "format": "Reels 9:16",
       "duration": "0:35",
       "viewsBadge": "560K vues",
       "resultMetric": "+210% demandes DM",
-      "objective": "Avant/apr?s et mise en valeur du protocole soin pour g?n?rer des prises de rendez-vous.",
-      "equipment": "Cam?ra 4K 10-bit ? Softbox ? Sound design",
+      "objective": "Avant/après et mise en valeur du protocole soin pour générer des prises de rendez-vous.",
+      "equipment": "Caméra 4K 10-bit · Softbox · Sound design",
       "poster": "https://lh3.googleusercontent.com/d/1kUP0ZRT8ytKUhBYBnwuP4fS_VWDUbwrP=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1T3HYX4-KYlihCvQi2XNsGcuusc5qOMkT/view?usp=drive_link"
     },
     {
       "id": "reel-immo-visite",
-      "title": "Visite Immersive ? Projet Immobilier",
-      "client": "Promotion Immobili?re",
+      "title": "Visite Immersive — Projet Immobilier",
+      "client": "Promotion Immobilière",
       "sector": "Immobilier",
       "format": "Reels 9:16",
       "duration": "0:45",
       "viewsBadge": "730K vues",
-      "resultMetric": "28 visites qualifi?es",
-      "objective": "Visite rythm?e avec d?tails des prestations et call-to-action WhatsApp.",
-      "equipment": "Grand angle ? Gimbal ? Voix-off",
+      "resultMetric": "28 visites qualifiées",
+      "objective": "Visite rythmée avec détails des prestations et call-to-action WhatsApp.",
+      "equipment": "Grand angle · Gimbal · Voix-off",
       "poster": "https://lh3.googleusercontent.com/d/1Fn8CrD-TUG5XlQvFyHpl_xgb9sUb-Gui=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1gNYbdx1QLVLg76Ko4hKmEV-fP_jxxV8r/view?usp=drive_link"
     },
     {
       "id": "reel-ecom-produit",
-      "title": "D?mo Produit & Unboxing ? E-commerce",
+      "title": "Démo Produit & Unboxing — E-commerce",
       "client": "Boutique E-commerce",
       "sector": "E-commerce",
       "format": "Reels 9:16",
       "duration": "0:30",
       "viewsBadge": "610K vues",
       "resultMetric": "ROAS 5.4x",
-      "objective": "Format UGC/ads pens? pour convertir avec preuve produit et offre claire.",
-      "equipment": "Studio RGB ? Slider motoris? ? Montage dynamique",
+      "objective": "Format UGC/ads pensé pour convertir avec preuve produit et offre claire.",
+      "equipment": "Studio RGB · Slider motorisé · Montage dynamique",
       "poster": "https://lh3.googleusercontent.com/d/1gFo2rmwxRQRIEitNEuMT4anyj0mKI6PE=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1SAgdrLDQvZwTTaa8O9n1uaCjvDTM7-XI/view?usp=drive_link"
     },
     {
       "id": "reel-corporate-marque",
-      "title": "Film Corporate ? Marque & ?quipe",
+      "title": "Film Corporate — Marque & Équipe",
       "client": "Marque Corporate",
-      "sector": "H?tel & Voyage",
-      "format": "Vid?os Pro 16:9",
+      "sector": "Hôtel & Voyage",
+      "format": "Vidéos Pro 16:9",
       "duration": "1:20",
       "viewsBadge": "190K vues",
-      "resultMetric": "+45% notori?t?",
-      "objective": "Film de marque pour site web et campagnes, image premium et cr?dible.",
-      "equipment": "Cin?ma 4K ? Travelling ? ?talonnage",
+      "resultMetric": "+45% notoriété",
+      "objective": "Film de marque pour site web et campagnes, image premium et crédible.",
+      "equipment": "Cinéma 4K · Travelling · Étalonnage",
       "poster": "https://lh3.googleusercontent.com/d/1qxc07K6P1gJg3Sy4LkvVcoqmFJi4RiGV=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1kUP0ZRT8ytKUhBYBnwuP4fS_VWDUbwrP/view?usp=drive_link"
     },
     {
       "id": "reel-drone-projet",
-      "title": "Survol Drone 4K ? Vue A?rienne",
+      "title": "Survol Drone 4K — Vue Aérienne",
       "client": "Projet Premium",
       "sector": "Immobilier",
       "format": "Drone 4K",
       "duration": "1:05",
       "viewsBadge": "520K vues",
       "resultMetric": "Image premium",
-      "objective": "Prises de vue a?riennes 4K valorisant l'environnement et l'acc?s au projet.",
-      "equipment": "DJI Mavic 3 Pro ? Filtres ND",
+      "objective": "Prises de vue aériennes 4K valorisant l'environnement et l'accès au projet.",
+      "equipment": "DJI Mavic 3 Pro · Filtres ND",
       "poster": "https://lh3.googleusercontent.com/d/13vmdFnSJ4a8pj6pCaVCEANgwrIPksFha=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1Fn8CrD-TUG5XlQvFyHpl_xgb9sUb-Gui/view?usp=drive_link"
     },
     {
       "id": "reel-formation-campus",
-      "title": "Vie de Campus & T?moignages ? Formation",
+      "title": "Vie de Campus & Témoignages — Formation",
       "client": "Centre de Formation",
-      "sector": "?ducation",
-      "format": "Vid?os Pro 16:9",
+      "sector": "Éducation",
+      "format": "Vidéos Pro 16:9",
       "duration": "1:15",
       "viewsBadge": "240K vues",
       "resultMetric": "+160 leads",
       "objective": "Interviews et ambiance campus pour rassurer et convertir les futurs inscrits.",
-      "equipment": "Double cam?ra ? Micro HF ? Motion design",
+      "equipment": "Double caméra · Micro HF · Motion design",
       "poster": "https://lh3.googleusercontent.com/d/1faW-Tiz3C34nS6WEYD6etVPxSEMX1xMj=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1gFo2rmwxRQRIEitNEuMT4anyj0mKI6PE/view?usp=drive_link"
     },
     {
       "id": "reel-clinique-patient",
-      "title": "Parcours Patient ? Cabinet M?dical",
-      "client": "Cabinet M?dical",
-      "sector": "Cabinet m?dical",
+      "title": "Parcours Patient — Cabinet Médical",
+      "client": "Cabinet Médical",
+      "sector": "Cabinet médical",
       "format": "Reels 9:16",
       "duration": "0:33",
       "viewsBadge": "390K vues",
       "resultMetric": "120 RDV",
-      "objective": "Reel rassurant qui montre le parcours patient et les r?sultats.",
-      "equipment": "Sony FX3 ? Stabilisateur ? Micro HF",
+      "objective": "Reel rassurant qui montre le parcours patient et les résultats.",
+      "equipment": "Sony FX3 · Stabilisateur · Micro HF",
       "poster": "https://lh3.googleusercontent.com/d/1ZAdDnqAgFuFjRuTVP3uRMluTUMpZyims=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1qxc07K6P1gJg3Sy4LkvVcoqmFJi4RiGV/view?usp=drive_link"
     },
     {
       "id": "reel-spa-relax",
-      "title": "Exp?rience Spa & D?tente",
+      "title": "Expérience Spa & Détente",
       "client": "Spa Premium",
-      "sector": "Beaut? & Esth?tique",
+      "sector": "Beauté & Esthétique",
       "format": "Reels 9:16",
       "duration": "0:27",
       "viewsBadge": "450K vues",
       "resultMetric": "Agenda complet",
       "objective": "Ambiance sensorielle et mise en avant des soins signatures.",
-      "equipment": "Cam?ra 4K ? Light setup ? ASMR",
+      "equipment": "Caméra 4K · Light setup · ASMR",
       "poster": "https://lh3.googleusercontent.com/d/1l-z9826TFFFVeiOf5LCwJIhLXuPYz88E=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/13vmdFnSJ4a8pj6pCaVCEANgwrIPksFha/view?usp=drive_link"
     },
     {
       "id": "reel-hotel-sejour",
-      "title": "S?jour & Exp?rience ? H?tel",
-      "client": "H?tel & Resort",
-      "sector": "H?tel & Voyage",
+      "title": "Séjour & Expérience — Hôtel",
+      "client": "Hôtel & Resort",
+      "sector": "Hôtel & Voyage",
       "format": "Reels 9:16",
       "duration": "0:40",
       "viewsBadge": "680K vues",
-      "resultMetric": "+38% r?servations",
-      "objective": "Vid?o immersive montrant les chambres, services et exp?rience client.",
-      "equipment": "4K ? Gimbal ? Color grading",
+      "resultMetric": "+38% réservations",
+      "objective": "Vidéo immersive montrant les chambres, services et expérience client.",
+      "equipment": "4K · Gimbal · Color grading",
       "poster": "https://lh3.googleusercontent.com/d/1iN54DiodJhpPaVocqbuTSrEAyIWAUTKl=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1faW-Tiz3C34nS6WEYD6etVPxSEMX1xMj/view?usp=drive_link"
     },
     {
       "id": "reel-showroom-auto",
-      "title": "Showroom & D?tails ? Automobile",
+      "title": "Showroom & Détails — Automobile",
       "client": "Showroom Auto",
       "sector": "E-commerce",
       "format": "Reels 9:16",
       "duration": "0:25",
       "viewsBadge": "510K vues",
       "resultMetric": "+75 demandes",
-      "objective": "Mise en valeur des d?tails produit/voiture avec rythme dynamique.",
-      "equipment": "4K ? Slider ? Light",
+      "objective": "Mise en valeur des détails produit/voiture avec rythme dynamique.",
+      "equipment": "4K · Slider · Light",
       "poster": "https://lh3.googleusercontent.com/d/1lD4zc1JhNdV8mwFzF05ShmzVkDMWAjma=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1ZAdDnqAgFuFjRuTVP3uRMluTUMpZyims/view?usp=drive_link"
     },
     {
       "id": "reel-fitness-coach",
-      "title": "Coaching & R?sultats ? Fitness",
+      "title": "Coaching & Résultats — Fitness",
       "client": "Studio Fitness",
-      "sector": "Beaut? & Esth?tique",
+      "sector": "Beauté & Esthétique",
       "format": "Reels 9:16",
       "duration": "0:31",
       "viewsBadge": "340K vues",
       "resultMetric": "+90 abonnements",
       "objective": "Reel motivation avec transformation et ambiance coaching.",
-      "equipment": "4K ? Gimbal ? Musique sync",
+      "equipment": "4K · Gimbal · Musique sync",
       "poster": "https://lh3.googleusercontent.com/d/1QNL-vOEqQ9CEAj65RyAT1BiYia0p9Lv4=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1l-z9826TFFFVeiOf5LCwJIhLXuPYz88E/view?usp=drive_link"
     },
     {
       "id": "reel-restaurant-menu",
-      "title": "Nouveaut?s Menu ? Restaurant",
+      "title": "Nouveautés Menu — Restaurant",
       "client": "Restaurant",
       "sector": "Restaurant",
       "format": "Reels 9:16",
       "duration": "0:24",
       "viewsBadge": "770K vues",
-      "resultMetric": "Tables r?serv?es",
-      "objective": "Pr?sentation rapide des nouveaut?s menu en format snackable.",
-      "equipment": "Macro ? 120fps ? ASMR",
+      "resultMetric": "Tables réservées",
+      "objective": "Présentation rapide des nouveautés menu en format snackable.",
+      "equipment": "Macro · 120fps · ASMR",
       "poster": "https://lh3.googleusercontent.com/d/1-9RW5FYf0jw9dhmaEwfT4WoesyHYufpb=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1iN54DiodJhpPaVocqbuTSrEAyIWAUTKl/view?usp=drive_link"
     },
     {
       "id": "reel-immo-livraison",
-      "title": "Livraison & Finitions ? Immobilier",
+      "title": "Livraison & Finitions — Immobilier",
       "client": "Promoteur Immobilier",
       "sector": "Immobilier",
-      "format": "Vid?os Pro 16:9",
+      "format": "Vidéos Pro 16:9",
       "duration": "1:10",
       "viewsBadge": "210K vues",
-      "resultMetric": "Confiance renforc?e",
-      "objective": "Vid?o de livraison/finitions pour cr?dibiliser le promoteur.",
-      "equipment": "4K ? Drone ? Interviews",
+      "resultMetric": "Confiance renforcée",
+      "objective": "Vidéo de livraison/finitions pour crédibiliser le promoteur.",
+      "equipment": "4K · Drone · Interviews",
       "poster": "https://lh3.googleusercontent.com/d/1kHRcB8JVX1Acg9yZgGCpCwX9aYYAW7iG=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1lD4zc1JhNdV8mwFzF05ShmzVkDMWAjma/view?usp=drive_link"
     },
     {
       "id": "reel-brand-campagne",
-      "title": "Campagne Brand Content ? Social Ads",
+      "title": "Campagne Brand Content — Social Ads",
       "client": "Marque",
       "sector": "E-commerce",
       "format": "Reels 9:16",
       "duration": "0:29",
       "viewsBadge": "860K vues",
       "resultMetric": "CPA -32%",
-      "objective": "Cr?a publicitaire orient?e performance pour Meta/TikTok Ads.",
-      "equipment": "Studio ? UGC ? Montage ads",
+      "objective": "Créa publicitaire orientée performance pour Meta/TikTok Ads.",
+      "equipment": "Studio · UGC · Montage ads",
       "poster": "https://lh3.googleusercontent.com/d/1PRmW8yZv1yTRZSLtmbaHHNxAo-9GsQHs=w1600",
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1QNL-vOEqQ9CEAj65RyAT1BiYia0p9Lv4/view?usp=drive_link"

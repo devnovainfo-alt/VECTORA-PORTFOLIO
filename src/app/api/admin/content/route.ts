@@ -2,12 +2,21 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
+  getStorageStatus,
   readEditableContent,
   writeEditableContent,
   type EditableContent,
 } from "@/lib/content-store";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+  Pragma: "no-cache",
+  Expires: "0",
+};
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -16,12 +25,19 @@ export async function GET() {
 
   try {
     const content = await readEditableContent();
-    return NextResponse.json(content, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      { ...content, storage: getStorageStatus() },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error("[admin/content GET]", error);
+    const message =
+      error instanceof Error && error.message
+        ? error.message
+        : "Impossible de lire le contenu";
     return NextResponse.json(
-      { error: "Impossible de lire le contenu" },
-      { status: 500 }
+      { error: message, storage: getStorageStatus() },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -51,7 +67,7 @@ export async function PUT(request: Request) {
       reelItems: body.reelItems,
     });
 
-    // Ensure home page reflects admin updates immediately.
+    // Ensure home page and admin reflect updates immediately.
     try {
       revalidatePath("/");
       revalidatePath("/admin");
@@ -59,15 +75,26 @@ export async function PUT(request: Request) {
       console.warn("[admin/content PUT] revalidatePath failed", revalidateError);
     }
 
-    return NextResponse.json({ ok: true, persistedTo: result.persistedTo }, { headers: { "Cache-Control": "no-store" } });
-  } catch (error) {
-    console.error("[admin/content PUT]", error);
     return NextResponse.json(
       {
-        error:
-          "Écriture impossible. Vérifiez les permissions du serveur ou configurez un stockage externe.",
+        ok: true,
+        persistedTo: result.persistedTo,
+        updatedAt: result.updatedAt,
+        storage: getStorageStatus(),
       },
-      { status: 500 }
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error) {
+    console.error("[admin/content PUT]", error);
+    const storage = getStorageStatus();
+    const message =
+      error instanceof Error && error.message
+        ? error.message
+        : "Écriture impossible. Vérifiez DATABASE_URL (Neon Postgres) ou les permissions du serveur.";
+    const status = storage.contentStorage === "unconfigured" ? 503 : 500;
+    return NextResponse.json(
+      { error: message, storage },
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

@@ -82,7 +82,7 @@ export function PortfolioShowcase({
   const activeSlide = activeItem?.slides[slideIndex] ?? activeItem?.slides[0];
 
   const handleRequestSimilar = (item: PortfolioItem) => {
-    const summary = `Projet similaire Ã  : ${item.title} (${item.sector})`;
+    const summary = `Projet similaire à : ${item.title} (${item.sector})`;
     closeModal();
     if (onRequestSimilarProject) {
       onRequestSimilarProject(summary);

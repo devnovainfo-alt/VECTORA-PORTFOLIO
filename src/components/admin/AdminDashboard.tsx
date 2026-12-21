@@ -38,6 +38,11 @@ interface EditableContent {
   reelItems: ReelItem[];
 }
 
+interface StorageStatus {
+  contentStorage: "database" | "source" | "unconfigured";
+  uploadStorage: "blob" | "local" | "embedded";
+}
+
 const LINK_KIND_LABELS: Record<LinkKind, string> = {
   youtube: "YouTube",
   "drive-folder": "Drive (dossier)",
@@ -169,37 +174,32 @@ async function uploadFile(
   file: File,
   itemId: string,
   kind: "cover" | "slide" | "misc"
-): Promise<string> {
-  // Try server upload first (saves under public/uploads when running locally).
-  // If server returns an embedded/raw data URL or upload fails, use an optimized
-  // client-side data URL for images to keep admin saves small.
-  try {
-    const form = new FormData();
-    form.append("file", file);
-    form.append("itemId", itemId);
-    form.append("kind", kind);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: form });
-    const data = await readJsonResponse<{
-      path?: string;
-      error?: string;
-      embedded?: boolean;
-    }>(res);
+): Promise<{ path: string; warning?: string }> {
+  // Upload to server (Vercel Blob when configured, public/uploads locally).
+  // If server falls back to an embedded data URL on serverless without Blob,
+  // optimize client-side to keep the database JSON payload lightweight.
+  const form = new FormData();
+  form.append("file", file);
+  form.append("itemId", itemId);
+  form.append("kind", kind);
+  const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+  const data = await readJsonResponse<{
+    path?: string;
+    error?: string;
+    embedded?: boolean;
+    warning?: string;
+  }>(res);
 
-    if (res.ok && data.path) {
-      const isEmbeddedDataUrl =
-        data.embedded === true || data.path.startsWith("data:");
-      if (isEmbeddedDataUrl && file.type.startsWith("image/")) {
-        return fileToOptimizedDataUrl(file);
-      }
-      return data.path;
+  if (res.ok && data.path) {
+    const isEmbeddedDataUrl =
+      data.embedded === true || data.path.startsWith("data:");
+    if (isEmbeddedDataUrl && file.type.startsWith("image/")) {
+      const optimized = await fileToOptimizedDataUrl(file);
+      return { path: optimized, warning: data.warning };
     }
-    throw new Error(data.error || "Échec de l'upload");
-  } catch (err) {
-    if (file.type.startsWith("image/")) {
-      return fileToOptimizedDataUrl(file);
-    }
-    throw err instanceof Error ? err : new Error("Échec de l'upload");
+    return { path: data.path, warning: data.warning };
   }
+  throw new Error(data.error || "Échec de l'upload");
 }
 export function AdminDashboard() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -216,6 +216,8 @@ export function AdminDashboard() {
   );
   const [loadingContent, setLoadingContent] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<StorageStatus | null>(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -224,17 +226,24 @@ export function AdminDashboard() {
     setLoadingContent(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/content");
+      const res = await fetch(`/api/admin/content?ts=${Date.now()}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+      });
       if (res.status === 401) {
         setAuthenticated(false);
         return;
       }
-      const data = await readJsonResponse<EditableContent & { error?: string }>(res);
+      const data = await readJsonResponse<
+        EditableContent & { error?: string; storage?: StorageStatus }
+      >(res);
+      if (data.storage) setStorageStatus(data.storage);
       if (!res.ok) throw new Error(data.error || "Chargement impossible");
       setContent({
         portfolioItems: data.portfolioItems,
         reelItems: data.reelItems,
       });
+      setHasUnsavedChanges(false);
       setSelectedReelId((prev) => prev ?? data.reelItems[0]?.id ?? null);
       setSelectedPortfolioId(
         (prev) => prev ?? data.portfolioItems[0]?.id ?? null
@@ -245,6 +254,16 @@ export function AdminDashboard() {
       setLoadingContent(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   useEffect(() => {
     let cancelled = false;
@@ -318,6 +337,7 @@ export function AdminDashboard() {
         ),
       };
     });
+    setHasUnsavedChanges(true);
     setStatus(null);
   };
 
@@ -331,6 +351,7 @@ export function AdminDashboard() {
         ),
       };
     });
+    setHasUnsavedChanges(true);
     setStatus(null);
   };
 
@@ -354,6 +375,7 @@ export function AdminDashboard() {
         }),
       };
     });
+    setHasUnsavedChanges(true);
     setStatus(null);
   };
 
@@ -376,6 +398,7 @@ export function AdminDashboard() {
         ),
       };
     });
+    setHasUnsavedChanges(true);
   };
 
   const removeSlide = (itemId: string, slideId: string) => {
@@ -393,6 +416,7 @@ export function AdminDashboard() {
         }),
       };
     });
+    setHasUnsavedChanges(true);
   };
 
   const addReel = () => {
@@ -417,6 +441,7 @@ export function AdminDashboard() {
       return { ...prev, reelItems: [reel, ...prev.reelItems] };
     });
     setSelectedReelId(id);
+    setHasUnsavedChanges(true);
     setStatus("Nouveau reel ajouté (pensez à Enregistrer).");
   };
 
@@ -434,6 +459,7 @@ export function AdminDashboard() {
       const remaining = (content?.reelItems || []).filter((r) => r.id !== id);
       return remaining[0]?.id ?? null;
     });
+    setHasUnsavedChanges(true);
     setStatus("Reel supprimé (pensez à Enregistrer).");
   };
 
@@ -463,6 +489,7 @@ export function AdminDashboard() {
       return { ...prev, portfolioItems: [item, ...prev.portfolioItems] };
     });
     setSelectedPortfolioId(id);
+    setHasUnsavedChanges(true);
     setStatus("Nouveau projet ajouté (pensez à Enregistrer).");
   };
 
@@ -480,6 +507,7 @@ export function AdminDashboard() {
       const remaining = (content?.portfolioItems || []).filter((p) => p.id !== id);
       return remaining[0]?.id ?? null;
     });
+    setHasUnsavedChanges(true);
     setStatus("Projet supprimé (pensez à Enregistrer).");
   };
 
@@ -494,15 +522,35 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(content),
       });
-      const data = await readJsonResponse<{ error?: string; persistedTo?: string }>(res);
+      const data = await readJsonResponse<{
+        error?: string;
+        persistedTo?: "database" | "source";
+        updatedAt?: number;
+        storage?: StorageStatus;
+      }>(res);
+      if (data.storage) setStorageStatus(data.storage);
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
+      const syncStamp = String(data.updatedAt ?? Date.now());
+      setHasUnsavedChanges(false);
       try {
-        localStorage.setItem("vectora_content_override", JSON.stringify({ savedAt: Date.now(), content }));
-      } catch { /* ignore */ }
+        localStorage.removeItem("vectora_content_override");
+        localStorage.setItem("vectora_content_updated_at", syncStamp);
+      } catch {
+        // ignore storage errors
+      }
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          const channel = new BroadcastChannel("vectora_content_sync");
+          channel.postMessage({ type: "CONTENT_UPDATED", ts: syncStamp });
+          channel.close();
+        }
+      } catch {
+        // ignore BroadcastChannel errors
+      }
       setStatus(
-        data.persistedTo === "runtime"
-          ? "Enregistré. Les changements sont visibles sur la page d’accueil."
-          : "Enregistré dans content.json. Les changements sont visibles sur la page d’accueil."
+        data.persistedTo === "database"
+          ? "Enregistré dans la base Neon Postgres et synchronisé avec la page d’accueil."
+          : "Enregistré localement dans content.json et synchronisé avec la page d’accueil."
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur d’enregistrement");
@@ -516,9 +564,13 @@ export function AdminDashboard() {
     setUploading(true);
     setError(null);
     try {
-      const path = await uploadFile(file, selectedReel.id, "cover");
-      updateReel(selectedReel.id, { poster: path });
-      setStatus(`Cover uploadée : ${path} — pensez à Enregistrer.`);
+      const uploaded = await uploadFile(file, selectedReel.id, "cover");
+      updateReel(selectedReel.id, { poster: uploaded.path });
+      setStatus(
+        uploaded.warning
+          ? `Cover importée (${uploaded.warning}) — pensez à Enregistrer.`
+          : `Cover importée — pensez à Enregistrer.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload cover échoué");
     } finally {
@@ -531,9 +583,13 @@ export function AdminDashboard() {
     setUploading(true);
     setError(null);
     try {
-      const path = await uploadFile(file, selectedPortfolio.id, "slide");
-      updateSlide(selectedPortfolio.id, slideId, { image: path });
-      setStatus(`Image importée : ${path} — pensez à Enregistrer.`);
+      const uploaded = await uploadFile(file, selectedPortfolio.id, "slide");
+      updateSlide(selectedPortfolio.id, slideId, { image: uploaded.path });
+      setStatus(
+        uploaded.warning
+          ? `Image importée (${uploaded.warning}) — pensez à Enregistrer.`
+          : `Image importée — pensez à Enregistrer.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload image échoué");
     } finally {
@@ -644,7 +700,7 @@ export function AdminDashboard() {
               ) : (
                 <Save className="h-4 w-4" />
               )}
-              Enregistrer
+              {hasUnsavedChanges ? "Enregistrer *" : "Enregistrer"}
             </button>
             <button
               type="button"
@@ -659,6 +715,45 @@ export function AdminDashboard() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        {storageStatus && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-1 font-medium ${
+                storageStatus.contentStorage === "database"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : storageStatus.contentStorage === "unconfigured"
+                    ? "border-amber-300 bg-amber-50 text-amber-800"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-secondary)]"
+              }`}
+            >
+              {storageStatus.contentStorage === "database"
+                ? "Base : Neon Postgres connectée"
+                : storageStatus.contentStorage === "unconfigured"
+                  ? "Base non configurée (ajoutez DATABASE_URL sur Vercel)"
+                  : "Stockage : content.json (local)"}
+            </span>
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-1 font-medium ${
+                storageStatus.uploadStorage === "blob"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : storageStatus.uploadStorage === "embedded"
+                    ? "border-amber-300 bg-amber-50 text-amber-800"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-secondary)]"
+              }`}
+            >
+              {storageStatus.uploadStorage === "blob"
+                ? "Images : Vercel Blob connecté"
+                : storageStatus.uploadStorage === "embedded"
+                  ? "Images : mode intégré (ajoutez BLOB_READ_WRITE_TOKEN)"
+                  : "Images : public/uploads/ (local)"}
+            </span>
+            {hasUnsavedChanges && (
+              <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-700">
+                Modifications non enregistrées
+              </span>
+            )}
+          </div>
+        )}
         {(status || error || uploading) && (
           <div className="mb-4 space-y-2">
             {error && (

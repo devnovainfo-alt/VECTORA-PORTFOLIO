@@ -32,23 +32,11 @@ export function AgencyPageClient({
   const [contactMessage, setContactMessage] = useState("");
 
   const loadContent = useCallback(async () => {
-    // Immediate local preview (same browser) in case serverless persistence is ephemeral.
     try {
-      const raw = localStorage.getItem("vectora_content_override");
-      if (raw) {
-        const parsed = JSON.parse(raw) as { content?: EditableContentResponse };
-        const c = parsed?.content;
-        if (c && Array.isArray(c.portfolioItems) && Array.isArray(c.reelItems)) {
-          setPortfolioItems(c.portfolioItems);
-          setReelItems(c.reelItems);
-        }
-      }
-    } catch {
-      // ignore local override errors
-    }
-
-    try {
-      const res = await fetch(`/api/content?ts=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`/api/content?ts=${Date.now()}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+      });
       if (!res.ok) return;
       const data = (await res.json()) as EditableContentResponse;
       if (Array.isArray(data.portfolioItems)) setPortfolioItems(data.portfolioItems);
@@ -67,13 +55,35 @@ export function AgencyPageClient({
     const onVisibility = () => {
       if (document.visibilityState === "visible") void loadContent();
     };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "vectora_content_updated_at") {
+        void loadContent();
+      }
+    };
+
+    let channel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        channel = new BroadcastChannel("vectora_content_sync");
+        channel.onmessage = (event) => {
+          if (event.data?.type === "CONTENT_UPDATED") {
+            void loadContent();
+          }
+        };
+      }
+    } catch {
+      // ignore BroadcastChannel errors
+    }
 
     window.addEventListener("focus", onFocus);
+    window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("storage", onStorage);
       document.removeEventListener("visibilitychange", onVisibility);
+      channel?.close();
     };
   }, [loadContent]);
 

@@ -8,8 +8,12 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import { useState } from "react";
-import { AGENCY_CONFIG, PRICING_PACKS, type PricingPack } from "@/data/portfolio";
+import {
+  AGENCY_CONFIG,
+  PRICING_PACKS,
+  PRICING_PACKS_FOOTNOTE,
+  type PricingPack,
+} from "@/data/portfolio";
 import { buildWhatsAppUrl, formatDZD } from "@/lib/whatsapp";
 
 interface PricingPacksProps {
@@ -17,33 +21,8 @@ interface PricingPacksProps {
 }
 
 export function PricingPacks({ onSelectPack }: PricingPacksProps) {
-  const [siteOptionByPack, setSiteOptionByPack] = useState<
-    Record<string, boolean>
-  >({
-    silver: false,
-    gold: false,
-  });
-
-  const toggleSiteOption = (packId: string) => {
-    setSiteOptionByPack((prev) => ({
-      ...prev,
-      [packId]: !prev[packId],
-    }));
-  };
-
-  const getPackTotal = (pack: PricingPack) => {
-    const hasOption =
-      Boolean(pack.websiteOptionPrice) && Boolean(siteOptionByPack[pack.id]);
-    return pack.monthlyPrice + (hasOption ? (pack.websiteOptionPrice ?? 0) : 0);
-  };
-
   const buildPackSummary = (pack: PricingPack) => {
-    const hasOption =
-      Boolean(pack.websiteOptionPrice) && Boolean(siteOptionByPack[pack.id]);
-    const total = getPackTotal(pack);
-    return `${pack.name} (${formatDZD(total)}/mois — ${pack.viewsGuarantee})${
-      hasOption ? " + Option Site Vitrine (+2 000 DA/mois)" : ""
-    }`;
+    return `${pack.name} (${formatDZD(pack.monthlyPrice)}/mois — ${pack.viewsGuarantee})`;
   };
 
   const handleChoosePack = (pack: PricingPack) => {
@@ -74,10 +53,6 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
           {PRICING_PACKS.map((pack) => {
-            const total = getPackTotal(pack);
-            const hasOption =
-              Boolean(pack.websiteOptionPrice) &&
-              Boolean(siteOptionByPack[pack.id]);
             const waUrl = buildWhatsAppUrl(
               `Bonjour ${AGENCY_CONFIG.brandName}, je souhaite souscrire au ${buildPackSummary(
                 pack
@@ -122,40 +97,18 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
                   {/* Price Display */}
                   <div className="mt-6 flex items-baseline gap-2 border-b border-[var(--border-subtle)] pb-6">
                     <span className="font-[family-name:var(--font-mono)] text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
-                      {formatDZD(total)}
+                      {formatDZD(pack.monthlyPrice)}
                     </span>
                     <span className="text-sm font-medium text-[var(--text-secondary)]">
                       / mois
                     </span>
                   </div>
 
-                  {/* Website Included / Option */}
                   {pack.websiteIncluded ? (
                     <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-emerald-600/25 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700">
                       <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Site web professionnel inclus</span>
                     </div>
-                  ) : pack.websiteOptionPrice ? (
-                    <label className="mt-4 flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-4 py-3 transition hover:border-[var(--border-strong)]">
-                      <span className="flex items-center gap-2.5 text-xs font-semibold text-[var(--text-primary)]">
-                        <Globe
-                          className="h-4 w-4 shrink-0 text-[#0BD7F5]"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          Option Site Vitrine{" "}
-                          <span className="font-[family-name:var(--font-mono)] text-[var(--accent-cyan)]">
-                            +{formatDZD(pack.websiteOptionPrice)}/mois
-                          </span>
-                        </span>
-                      </span>
-                      <input
-                        type="checkbox"
-                        checked={hasOption}
-                        onChange={() => toggleSiteOption(pack.id)}
-                        className="h-5 w-5 rounded accent-[#0075FF] cursor-pointer"
-                      />
-                    </label>
                   ) : null}
 
                   {/* Features List */}
@@ -206,6 +159,10 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
             );
           })}
         </div>
+
+        <p className="mt-8 text-center text-sm italic text-[var(--text-secondary)]">
+          {PRICING_PACKS_FOOTNOTE}
+        </p>
       </div>
     </section>
   );

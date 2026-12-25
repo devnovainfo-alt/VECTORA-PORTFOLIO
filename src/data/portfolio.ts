@@ -83,9 +83,7 @@ export interface PricingPack {
   viewsGuarantee: string;
   popular?: boolean;
   features: string[];
-  annualProduction: string;
   websiteIncluded?: boolean;
-  websiteOptionPrice?: number;
 }
 
 export interface CustomMonthlyUnit {
@@ -273,57 +271,63 @@ export const SERVICE_PILLARS: ServicePillar[] = [
 export const PRICING_PACKS: PricingPack[] = [
   {
     id: "starter",
-    name: "Pack Starter",
+    name: "Starter+",
     monthlyPrice: 9000,
     tagline: "Idéal pour débuter",
-    viewsGuarantee: "50K vues garanties",
+    viewsGuarantee: "50K vues",
     websiteIncluded: true,
-    annualProduction: "1 Shooting / an • 1 Vidéo Pro / an + Sponsor de la vidéo pro",
     features: [
-      "2 carrousels design / mois",
-      "2 maquettes réseaux sociaux / mois",
-      "SEO de base & Certification Google",
-      "Site web professionnel inclus",
-      "1 Shooting photo/vidéo par an",
-      "1 Vidéo Pro / an + Sponsor inclus",
+      "2 Maquettes",
+      "2 videos Reels",
+      "SEO de base",
+      "Certification Google",
+      "site web pro",
+      "1 shooting simple / mois",
+      "1 shooting pro + montage /ans",
+      "Sponsor des videos pro",
     ],
   },
   {
     id: "silver",
-    name: "Pack Silver",
+    name: "Silver+",
     monthlyPrice: 26000,
     tagline: "Bonne visibilité",
-    viewsGuarantee: "600K vues garanties",
-    websiteOptionPrice: 2000,
-    annualProduction: "3 Shootings / an • 3 Vidéos Pro / an + Sponsor des vidéos pro",
+    viewsGuarantee: "600K vues",
+    popular: true,
     features: [
-      "3 carrousels design / mois",
-      "3 maquettes réseaux sociaux / mois",
-      "2 vidéos Reels montées / mois",
-      "1 voix-off professionnelle / mois",
-      "SEO de base & Certification Google",
-      "3 Shootings / an + 3 Vidéos Pro / an + Sponsor",
+      "4 Maquettes",
+      "4 videos Reels",
+      "1 voix off",
+      "SEO de base",
+      "Certification Google",
+      "1 shooting studio / mois",
+      "1 shooting simple / mois",
+      "2 Shooting pro + montage /ans",
+      "Sponsor des videos pro",
     ],
   },
   {
     id: "gold",
-    name: "Pack Gold",
+    name: "Gold+",
     monthlyPrice: 36000,
     tagline: "Forte présence",
-    viewsGuarantee: "1M vues garanties",
-    popular: true,
-    websiteOptionPrice: 2000,
-    annualProduction: "5 Shootings / an • 5 Vidéos Pro / an + Sponsor des vidéos pro",
+    viewsGuarantee: "1M vues",
     features: [
-      "4 carrousels design / mois",
-      "4 maquettes réseaux sociaux / mois",
-      "4 vidéos Reels montées / mois",
-      "2 voix-off professionnelles / mois",
-      "SEO de base & Certification Google",
-      "5 Shootings / an + 5 Vidéos Pro / an + Sponsor",
+      "6 Maquettes",
+      "6 videos Reels",
+      "3 voix off",
+      "SEO de base",
+      "Certification Google",
+      "2 shooting studio / mois",
+      "1 shooting simple / mois",
+      "4 Shooting pro + montage /ans",
+      "Sponsor des videos pro",
     ],
   },
 ];
+
+export const PRICING_PACKS_FOOTNOTE =
+  "Remarque : la consommation du shooting pro et le siteweb sera après 3 mois";
 
 export const CUSTOM_MONTHLY_UNITS: CustomMonthlyUnit[] = [
   {

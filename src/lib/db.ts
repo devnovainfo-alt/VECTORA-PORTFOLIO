@@ -47,6 +47,7 @@ export function getSql(): NeonQueryFunction<false, false> {
 }
 
 let schemaReadyPromise: Promise<void> | null = null;
+let mediaSchemaReadyPromise: Promise<void> | null = null;
 
 export async function ensureContentTable(): Promise<void> {
   if (!schemaReadyPromise) {
@@ -65,4 +66,24 @@ export async function ensureContentTable(): Promise<void> {
     });
   }
   await schemaReadyPromise;
+}
+
+export async function ensureMediaTable(): Promise<void> {
+  if (!mediaSchemaReadyPromise) {
+    const sql = getSql();
+    mediaSchemaReadyPromise = (async () => {
+      await sql`
+        CREATE TABLE IF NOT EXISTS site_media (
+          id TEXT PRIMARY KEY,
+          mime TEXT NOT NULL,
+          data_base64 TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+    })().catch((err) => {
+      mediaSchemaReadyPromise = null;
+      throw err;
+    });
+  }
+  await mediaSchemaReadyPromise;
 }

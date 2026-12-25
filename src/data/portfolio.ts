@@ -78,8 +78,7 @@ export interface ServicePillar {
 export interface PricingPack {
   id: "starter" | "silver" | "gold";
   name: string;
-  /** Monthly price in DA. `null` means the price is still pending confirmation. */
-  monthlyPrice: number | null;
+  monthlyPrice: number;
   tagline: string;
   viewsGuarantee: string;
   popular?: boolean;
@@ -291,7 +290,7 @@ export const PRICING_PACKS: PricingPack[] = [
   {
     id: "silver",
     name: "Silver+",
-    monthlyPrice: null, // Price pending confirmation with the user.
+    monthlyPrice: 26000,
     tagline: "Bonne visibilité",
     viewsGuarantee: "600K vues",
     popular: true,

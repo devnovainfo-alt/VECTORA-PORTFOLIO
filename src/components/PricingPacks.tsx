@@ -20,18 +20,9 @@ interface PricingPacksProps {
   onSelectPack?: (summary: string) => void;
 }
 
-function formatPackPrice(pack: PricingPack): string {
-  if (pack.monthlyPrice == null) return "Prix à confirmer";
-  return formatDZD(pack.monthlyPrice);
-}
-
 export function PricingPacks({ onSelectPack }: PricingPacksProps) {
   const buildPackSummary = (pack: PricingPack) => {
-    const priceLabel =
-      pack.monthlyPrice == null
-        ? "Prix à confirmer"
-        : `${formatDZD(pack.monthlyPrice)}/mois`;
-    return `${pack.name} (${priceLabel} — ${pack.viewsGuarantee})`;
+    return `${pack.name} (${formatDZD(pack.monthlyPrice)}/mois — ${pack.viewsGuarantee})`;
   };
 
   const handleChoosePack = (pack: PricingPack) => {
@@ -62,7 +53,6 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
           {PRICING_PACKS.map((pack) => {
-            const pricePending = pack.monthlyPrice == null;
             const waUrl = buildWhatsAppUrl(
               `Bonjour ${AGENCY_CONFIG.brandName}, je souhaite souscrire au ${buildPackSummary(
                 pack
@@ -106,20 +96,12 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
 
                   {/* Price Display */}
                   <div className="mt-6 flex items-baseline gap-2 border-b border-[var(--border-subtle)] pb-6">
-                    <span
-                      className={`font-[family-name:var(--font-mono)] font-bold text-[var(--text-primary)] ${
-                        pricePending
-                          ? "text-2xl sm:text-3xl whitespace-nowrap"
-                          : "text-3xl sm:text-4xl"
-                      }`}
-                    >
-                      {formatPackPrice(pack)}
+                    <span className="font-[family-name:var(--font-mono)] text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
+                      {formatDZD(pack.monthlyPrice)}
                     </span>
-                    {!pricePending && (
-                      <span className="text-sm font-medium text-[var(--text-secondary)]">
-                        / mois
-                      </span>
-                    )}
+                    <span className="text-sm font-medium text-[var(--text-secondary)]">
+                      / mois
+                    </span>
                   </div>
 
                   {pack.websiteIncluded ? (

@@ -76,7 +76,7 @@ export interface ServicePillar {
 }
 
 export interface PricingPack {
-  id: "starter" | "silver" | "gold";
+  id: string;
   name: string;
   monthlyPrice: number;
   tagline: string;

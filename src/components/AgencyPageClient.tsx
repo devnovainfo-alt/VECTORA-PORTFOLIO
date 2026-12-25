@@ -9,25 +9,42 @@ import { PortfolioShowcase } from "./PortfolioShowcase";
 import { PricingPacks } from "./PricingPacks";
 import { ReelsShowcase } from "./ReelsShowcase";
 import { ServicesSection } from "./ServicesSection";
-import type { PortfolioItem, ReelItem } from "@/data/portfolio";
+import {
+  PRICING_PACKS,
+  PRICING_PACKS_FOOTNOTE,
+  type PortfolioItem,
+  type PricingPack,
+  type ReelItem,
+} from "@/data/portfolio";
 
 interface EditableContentResponse {
   portfolioItems: PortfolioItem[];
   reelItems: ReelItem[];
+  pricingPacks?: PricingPack[];
+  pricingPacksFootnote?: string;
 }
 
 interface AgencyPageClientProps {
   initialPortfolioItems?: PortfolioItem[];
   initialReelItems?: ReelItem[];
+  initialPricingPacks?: PricingPack[];
+  initialPricingPacksFootnote?: string;
 }
 
 export function AgencyPageClient({
   initialPortfolioItems = [],
   initialReelItems = [],
+  initialPricingPacks = PRICING_PACKS,
+  initialPricingPacksFootnote = PRICING_PACKS_FOOTNOTE,
 }: AgencyPageClientProps) {
   const [portfolioItems, setPortfolioItems] =
     useState<PortfolioItem[]>(initialPortfolioItems);
   const [reelItems, setReelItems] = useState<ReelItem[]>(initialReelItems);
+  const [pricingPacks, setPricingPacks] =
+    useState<PricingPack[]>(initialPricingPacks);
+  const [pricingPacksFootnote, setPricingPacksFootnote] = useState(
+    initialPricingPacksFootnote
+  );
   const [selectedOfferSummary, setSelectedOfferSummary] = useState("");
   const [contactMessage, setContactMessage] = useState("");
 
@@ -41,6 +58,12 @@ export function AgencyPageClient({
       const data = (await res.json()) as EditableContentResponse;
       if (Array.isArray(data.portfolioItems)) setPortfolioItems(data.portfolioItems);
       if (Array.isArray(data.reelItems)) setReelItems(data.reelItems);
+      if (Array.isArray(data.pricingPacks) && data.pricingPacks.length > 0) {
+        setPricingPacks(data.pricingPacks);
+      }
+      if (typeof data.pricingPacksFootnote === "string") {
+        setPricingPacksFootnote(data.pricingPacksFootnote);
+      }
     } catch {
       // Keep last rendered content on transient errors.
     }
@@ -107,7 +130,11 @@ export function AgencyPageClient({
         />
         <ReelsShowcase items={reelItems} onRequestSimilarVideo={forwardToContact} />
         <ServicesSection />
-        <PricingPacks onSelectPack={forwardToContact} />
+        <PricingPacks
+          packs={pricingPacks}
+          footnote={pricingPacksFootnote}
+          onSelectPack={forwardToContact}
+        />
         <ContactSection
           key={selectedOfferSummary || "default"}
           prefilledSelection={selectedOfferSummary}

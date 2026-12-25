@@ -208,7 +208,7 @@ export async function materializeContentMedia(
   }
 
   return {
-    content: { portfolioItems, reelItems },
+    content: { ...content, portfolioItems, reelItems },
     changed,
   };
 }

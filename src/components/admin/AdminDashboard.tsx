@@ -7,6 +7,7 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Package,
   Plus,
   Save,
   Trash2,
@@ -14,17 +15,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { PacksEditor } from "@/components/admin/PacksEditor";
 import {
   PORTFOLIO_CATEGORIES,
   PORTFOLIO_SECTORS,
+  PRICING_PACKS,
+  PRICING_PACKS_FOOTNOTE,
   REEL_FORMATS,
   type PortfolioItem,
   type PortfolioSlide,
+  type PricingPack,
   type ReelItem,
   type ReelVideoSourceType,
 } from "@/data/portfolio";
 
-type TabId = "reels" | "portfolio";
+type TabId = "reels" | "portfolio" | "packs";
 
 type LinkKind =
   | "youtube"
@@ -36,6 +41,25 @@ type LinkKind =
 interface EditableContent {
   portfolioItems: PortfolioItem[];
   reelItems: ReelItem[];
+  pricingPacks: PricingPack[];
+  pricingPacksFootnote: string;
+}
+
+function clonePacks(packs: PricingPack[]): PricingPack[] {
+  return packs.map((pack) => ({
+    ...pack,
+    features: [...pack.features],
+  }));
+}
+
+function defaultEditablePacks(): Pick<
+  EditableContent,
+  "pricingPacks" | "pricingPacksFootnote"
+> {
+  return {
+    pricingPacks: clonePacks(PRICING_PACKS),
+    pricingPacksFootnote: PRICING_PACKS_FOOTNOTE,
+  };
 }
 
 interface StorageStatus {
@@ -228,6 +252,7 @@ export function AdminDashboard() {
   const [loadingContent, setLoadingContent] = useState(false);
   const [saving, setSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [mediaDirty, setMediaDirty] = useState(false);
   const [storageStatus, setStorageStatus] = useState<StorageStatus | null>(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -250,11 +275,22 @@ export function AdminDashboard() {
       >(res);
       if (data.storage) setStorageStatus(data.storage);
       if (!res.ok) throw new Error(data.error || "Chargement impossible");
+      const fallbackPacks = defaultEditablePacks();
       setContent({
         portfolioItems: data.portfolioItems,
         reelItems: data.reelItems,
+        pricingPacks:
+          Array.isArray(data.pricingPacks) && data.pricingPacks.length > 0
+            ? clonePacks(data.pricingPacks)
+            : fallbackPacks.pricingPacks,
+        pricingPacksFootnote:
+          typeof data.pricingPacksFootnote === "string" &&
+          data.pricingPacksFootnote.trim()
+            ? data.pricingPacksFootnote
+            : fallbackPacks.pricingPacksFootnote,
       });
       setHasUnsavedChanges(false);
+      setMediaDirty(false);
       setSelectedReelId((prev) => prev ?? data.reelItems[0]?.id ?? null);
       setSelectedPortfolioId(
         (prev) => prev ?? data.portfolioItems[0]?.id ?? null
@@ -349,6 +385,7 @@ export function AdminDashboard() {
       };
     });
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
     setStatus(null);
   };
 
@@ -363,6 +400,7 @@ export function AdminDashboard() {
       };
     });
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
     setStatus(null);
   };
 
@@ -387,6 +425,7 @@ export function AdminDashboard() {
       };
     });
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
     setStatus(null);
   };
 
@@ -409,6 +448,7 @@ export function AdminDashboard() {
       };
     });
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
   };
 
   const removeSlide = (itemId: string, slideId: string) => {
@@ -427,6 +467,7 @@ export function AdminDashboard() {
       };
     });
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
   };
 
   const addReel = () => {
@@ -452,6 +493,7 @@ export function AdminDashboard() {
     });
     setSelectedReelId(id);
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
     setStatus("Nouveau reel ajouté (pensez à Enregistrer).");
   };
 
@@ -470,6 +512,7 @@ export function AdminDashboard() {
       return remaining[0]?.id ?? null;
     });
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
     setStatus("Reel supprimé (pensez à Enregistrer).");
   };
 
@@ -500,6 +543,7 @@ export function AdminDashboard() {
     });
     setSelectedPortfolioId(id);
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
     setStatus("Nouveau projet ajouté (pensez à Enregistrer).");
   };
 
@@ -518,7 +562,20 @@ export function AdminDashboard() {
       return remaining[0]?.id ?? null;
     });
     setHasUnsavedChanges(true);
+    setMediaDirty(true);
     setStatus("Projet supprimé (pensez à Enregistrer).");
+  };
+
+  const updatePacks = (pricingPacks: PricingPack[]) => {
+    setContent((prev) => (prev ? { ...prev, pricingPacks } : prev));
+    setHasUnsavedChanges(true);
+    setStatus(null);
+  };
+
+  const updatePacksFootnote = (pricingPacksFootnote: string) => {
+    setContent((prev) => (prev ? { ...prev, pricingPacksFootnote } : prev));
+    setHasUnsavedChanges(true);
+    setStatus(null);
   };
 
   const handleSave = async () => {
@@ -527,21 +584,52 @@ export function AdminDashboard() {
     setError(null);
     setStatus(null);
     try {
-      const res = await fetch("/api/admin/content", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(content),
-      });
-      const data = await readJsonResponse<{
-        error?: string;
-        persistedTo?: "database" | "source";
-        updatedAt?: number;
-        storage?: StorageStatus;
-      }>(res);
-      if (data.storage) setStorageStatus(data.storage);
-      if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
+      const packsPayload = {
+        pricingPacks: content.pricingPacks.map((pack) => ({
+          ...pack,
+          features: pack.features.map((feature) => feature.trim()).filter(Boolean),
+        })),
+        pricingPacksFootnote: content.pricingPacksFootnote,
+      };
+
+      const savePayload = async (payload: unknown) => {
+        const res = await fetch("/api/admin/content", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await readJsonResponse<{
+          error?: string;
+          persistedTo?: "database" | "source";
+          updatedAt?: number;
+          storage?: StorageStatus;
+        }>(res);
+        if (data.storage) setStorageStatus(data.storage);
+        if (!res.ok) throw new Error(data.error || "Enregistrement impossible");
+        return data;
+      };
+
+      // Save packs first with a small payload so live image JSON cannot block pack edits.
+      let data = await savePayload(packsPayload);
+      if (mediaDirty) {
+        data = await savePayload({
+          portfolioItems: content.portfolioItems,
+          reelItems: content.reelItems,
+          ...packsPayload,
+        });
+      }
       const syncStamp = String(data.updatedAt ?? Date.now());
+      setContent((prev) =>
+        prev
+          ? {
+              ...prev,
+              pricingPacks: packsPayload.pricingPacks,
+              pricingPacksFootnote: packsPayload.pricingPacksFootnote,
+            }
+          : prev
+      );
       setHasUnsavedChanges(false);
+      setMediaDirty(false);
       try {
         localStorage.removeItem("vectora_content_override");
         localStorage.setItem("vectora_content_updated_at", syncStamp);
@@ -901,6 +989,12 @@ export function AdminDashboard() {
             icon={<Layers className="h-4 w-4" />}
             label="Carrousels & maquettes"
           />
+          <TabButton
+            active={tab === "packs"}
+            onClick={() => setTab("packs")}
+            icon={<Package className="h-4 w-4" />}
+            label="Packs marketing"
+          />
         </div>
 
         {loadingContent || !content ? (
@@ -908,6 +1002,13 @@ export function AdminDashboard() {
             <Loader2 className="h-5 w-5 animate-spin" />
             Chargement du contenu…
           </div>
+        ) : tab === "packs" ? (
+          <PacksEditor
+            packs={content.pricingPacks}
+            footnote={content.pricingPacksFootnote}
+            onPacksChange={updatePacks}
+            onFootnoteChange={updatePacksFootnote}
+          />
         ) : tab === "reels" ? (
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
             <aside className="max-h-[75vh] space-y-2 overflow-y-auto pr-1">

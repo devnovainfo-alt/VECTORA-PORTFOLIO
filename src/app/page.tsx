@@ -12,6 +12,8 @@ export default async function HomePage() {
     <AgencyPageClient
       initialPortfolioItems={content.portfolioItems}
       initialReelItems={content.reelItems}
+      initialPricingPacks={content.pricingPacks}
+      initialPricingPacksFootnote={content.pricingPacksFootnote}
     />
   );
 }

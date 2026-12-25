@@ -632,5 +632,67 @@
       "videoType": "drive",
       "videoUrl": "https://drive.google.com/file/d/1QNL-vOEqQ9CEAj65RyAT1BiYia0p9Lv4/view?usp=drive_link"
     }
-  ]
+  ],
+  "pricingPacks": [
+    {
+      "id": "starter",
+      "name": "Starter+",
+      "monthlyPrice": 9000,
+      "tagline": "Idéal pour débuter",
+      "viewsGuarantee": "50K vues",
+      "features": [
+        "2 Maquettes",
+        "2 videos Reels",
+        "SEO de base",
+        "Certification Google",
+        "site web pro",
+        "1 shooting simple / mois",
+        "1 shooting pro + montage /ans",
+        "Sponsor des videos pro"
+      ],
+      "popular": false,
+      "websiteIncluded": true
+    },
+    {
+      "id": "silver",
+      "name": "Silver+",
+      "monthlyPrice": 26000,
+      "tagline": "Bonne visibilité",
+      "viewsGuarantee": "600K vues",
+      "features": [
+        "4 Maquettes",
+        "4 videos Reels",
+        "1 voix off",
+        "SEO de base",
+        "Certification Google",
+        "1 shooting studio / mois",
+        "1 shooting simple / mois",
+        "2 Shooting pro + montage /ans",
+        "Sponsor des videos pro"
+      ],
+      "popular": true,
+      "websiteIncluded": false
+    },
+    {
+      "id": "gold",
+      "name": "Gold+",
+      "monthlyPrice": 36000,
+      "tagline": "Forte présence",
+      "viewsGuarantee": "1M vues",
+      "features": [
+        "6 Maquettes",
+        "6 videos Reels",
+        "3 voix off",
+        "SEO de base",
+        "Certification Google",
+        "2 shooting studio / mois",
+        "1 shooting simple / mois",
+        "4 Shooting pro + montage /ans",
+        "Sponsor des videos pro"
+      ],
+      "popular": false,
+      "websiteIncluded": false
+    }
+  ],
+  "pricingPacksFootnote": "Remarque : la consommation du shooting pro et le siteweb sera après 3 mois"
 }

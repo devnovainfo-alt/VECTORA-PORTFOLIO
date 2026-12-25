@@ -18,9 +18,15 @@ import { buildWhatsAppUrl, formatDZD } from "@/lib/whatsapp";
 
 interface PricingPacksProps {
   onSelectPack?: (summary: string) => void;
+  packs?: PricingPack[];
+  footnote?: string;
 }
 
-export function PricingPacks({ onSelectPack }: PricingPacksProps) {
+export function PricingPacks({
+  onSelectPack,
+  packs = PRICING_PACKS,
+  footnote = PRICING_PACKS_FOOTNOTE,
+}: PricingPacksProps) {
   const buildPackSummary = (pack: PricingPack) => {
     return `${pack.name} (${formatDZD(pack.monthlyPrice)}/mois — ${pack.viewsGuarantee})`;
   };
@@ -52,7 +58,7 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
-          {PRICING_PACKS.map((pack) => {
+          {packs.map((pack) => {
             const waUrl = buildWhatsAppUrl(
               `Bonjour ${AGENCY_CONFIG.brandName}, je souhaite souscrire au ${buildPackSummary(
                 pack
@@ -113,9 +119,9 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
 
                   {/* Features List */}
                   <ul className="mt-6 space-y-3">
-                    {pack.features.map((feature) => (
+                    {pack.features.map((feature, index) => (
                       <li
-                        key={feature}
+                        key={`${pack.id}-${index}-${feature}`}
                         className="flex items-start gap-2.5 text-sm text-[var(--text-primary)]"
                       >
                         <CheckCircle2
@@ -161,7 +167,7 @@ export function PricingPacks({ onSelectPack }: PricingPacksProps) {
         </div>
 
         <p className="mt-8 text-center text-sm italic text-[var(--text-secondary)]">
-          {PRICING_PACKS_FOOTNOTE}
+          {footnote}
         </p>
       </div>
     </section>

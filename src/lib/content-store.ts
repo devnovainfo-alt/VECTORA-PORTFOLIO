@@ -1,6 +1,12 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { PortfolioItem, ReelItem } from "@/data/portfolio";
+import {
+  PRICING_PACKS,
+  PRICING_PACKS_FOOTNOTE,
+  type PortfolioItem,
+  type PricingPack,
+  type ReelItem,
+} from "@/data/portfolio";
 import {
   ensureContentTable,
   getSql,
@@ -12,6 +18,15 @@ import {
 export interface EditableContent {
   portfolioItems: PortfolioItem[];
   reelItems: ReelItem[];
+  pricingPacks: PricingPack[];
+  pricingPacksFootnote: string;
+}
+
+interface StoredContent {
+  portfolioItems: PortfolioItem[];
+  reelItems: ReelItem[];
+  pricingPacks?: unknown;
+  pricingPacksFootnote?: unknown;
 }
 
 export type StorageMode = "database" | "source" | "unconfigured";
@@ -28,16 +43,92 @@ const RUNTIME_CONTENT_PATH =
   path.join(process.env.TMPDIR || process.env.TEMP || "/tmp", "vectora-content.json");
 const UPLOADS_ROOT = path.join(process.cwd(), "public", "uploads");
 
-function isValidContent(data: unknown): data is EditableContent {
+function isValidContent(data: unknown): data is StoredContent {
   if (!data || typeof data !== "object") return false;
   const d = data as Record<string, unknown>;
   return Array.isArray(d.portfolioItems) && Array.isArray(d.reelItems);
 }
 
-function normalizeContent(content: EditableContent): EditableContent {
+export function cloneDefaultPricingPacks(): PricingPack[] {
+  return PRICING_PACKS.map((pack) => ({
+    ...pack,
+    features: [...pack.features],
+  }));
+}
+
+function asTrimmedString(value: unknown): string | null {
+  return typeof value === "string" ? value.trim() : null;
+}
+
+function normalizePricingPack(raw: unknown, fallbackId: string): PricingPack | null {
+  if (!raw || typeof raw !== "object") return null;
+  const pack = raw as Record<string, unknown>;
+  const name = asTrimmedString(pack.name);
+  const viewsGuarantee = asTrimmedString(pack.viewsGuarantee);
+  const monthlyPrice =
+    typeof pack.monthlyPrice === "number"
+      ? pack.monthlyPrice
+      : typeof pack.monthlyPrice === "string"
+        ? Number(pack.monthlyPrice.replace(/\s/g, "").replace(",", "."))
+        : NaN;
+
+  if (!name || !viewsGuarantee || !Number.isFinite(monthlyPrice) || monthlyPrice < 0) {
+    return null;
+  }
+
+  const features = Array.isArray(pack.features)
+    ? pack.features
+        .filter((feature): feature is string => typeof feature === "string")
+        .map((feature) => feature.trim())
+        .filter(Boolean)
+    : [];
+
+  const id = asTrimmedString(pack.id) || fallbackId;
+  const tagline = asTrimmedString(pack.tagline) ?? "";
+
+  return {
+    id,
+    name,
+    monthlyPrice: Math.round(monthlyPrice),
+    tagline,
+    viewsGuarantee,
+    features,
+    popular: pack.popular === true,
+    websiteIncluded: pack.websiteIncluded === true,
+  };
+}
+
+export function parsePricingPacks(raw: unknown): PricingPack[] | null {
+  if (!Array.isArray(raw) || raw.length === 0) return null;
+  const packs = raw.map((pack, index) =>
+    normalizePricingPack(pack, `pack-${index + 1}`)
+  );
+  if (packs.some((pack) => pack === null)) return null;
+  return packs as PricingPack[];
+}
+
+export function normalizePricingPacks(raw: unknown): PricingPack[] {
+  return parsePricingPacks(raw) ?? cloneDefaultPricingPacks();
+}
+
+export function isPricingPacksPayload(data: unknown): data is {
+  pricingPacks: unknown;
+  pricingPacksFootnote?: unknown;
+} {
+  if (!data || typeof data !== "object") return false;
+  const d = data as Record<string, unknown>;
+  return Array.isArray(d.pricingPacks);
+}
+
+function normalizeContent(content: StoredContent): EditableContent {
   return {
     portfolioItems: content.portfolioItems,
     reelItems: content.reelItems,
+    pricingPacks: normalizePricingPacks(content.pricingPacks),
+    pricingPacksFootnote:
+      typeof content.pricingPacksFootnote === "string"
+        ? content.pricingPacksFootnote
+        : PRICING_PACKS_FOOTNOTE,
   };
 }
 
@@ -185,6 +276,27 @@ export async function writeEditableContent(
   await fs.writeFile(CONTENT_PATH, payload, "utf8");
   await removeFileIfExists(RUNTIME_CONTENT_PATH);
   return { persistedTo: "source", updatedAt: Date.now() };
+}
+
+export async function writePricingPacks(options: {
+  pricingPacks: unknown;
+  pricingPacksFootnote?: unknown;
+}): Promise<{ persistedTo: "database" | "source"; updatedAt: number }> {
+  const packs = parsePricingPacks(options.pricingPacks);
+  if (!packs) {
+    throw new Error(
+      "Packs invalides : chaque pack doit avoir un nom, un prix et un nombre de vues."
+    );
+  }
+  const current = await readEditableContent();
+  return writeEditableContent({
+    ...current,
+    pricingPacks: packs,
+    pricingPacksFootnote:
+      typeof options.pricingPacksFootnote === "string"
+        ? options.pricingPacksFootnote
+        : current.pricingPacksFootnote,
+  });
 }
 
 export function sanitizeFileName(name: string): string {

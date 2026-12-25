@@ -18,7 +18,7 @@ export type StorageMode = "database" | "source" | "unconfigured";
 
 export interface StorageStatus {
   contentStorage: StorageMode;
-  uploadStorage: "blob" | "local" | "embedded";
+  uploadStorage: "blob" | "database" | "local" | "unconfigured";
 }
 
 const CONTENT_ROW_ID = "default";
@@ -68,11 +68,31 @@ export function getStorageStatus(): StorageStatus {
 
   const uploadStorage = isBlobConfigured()
     ? "blob"
-    : isServerlessRuntime()
-      ? "embedded"
-      : "local";
+    : isDatabaseConfigured()
+      ? "database"
+      : isServerlessRuntime()
+        ? "unconfigured"
+        : "local";
 
   return { contentStorage, uploadStorage };
+}
+
+async function persistMaterializedContent(
+  content: EditableContent
+): Promise<EditableContent> {
+  const { materializeContentMedia } = await import("./media-store");
+  const materialized = await materializeContentMedia(content);
+  if (!materialized.changed) return content;
+
+  try {
+    await writeEditableContent(materialized.content, { skipMaterialize: true });
+  } catch (error) {
+    console.warn(
+      "[content-store] Impossible d'enregistrer les médias extraits, contenu servi quand même.",
+      error
+    );
+  }
+  return materialized.content;
 }
 
 export async function readEditableContent(): Promise<EditableContent> {
@@ -88,7 +108,7 @@ export async function readEditableContent(): Promise<EditableContent> {
 
     const existing = rows[0]?.payload;
     if (isValidContent(existing)) {
-      return normalizeContent(existing);
+      return persistMaterializedContent(normalizeContent(existing));
     }
 
     // First run on an empty database: seed from bundled src/data/content.json.
@@ -111,20 +131,27 @@ export async function readEditableContent(): Promise<EditableContent> {
     `) as Array<{ payload: unknown }>;
 
     const seeded = seededRows[0]?.payload;
-    return isValidContent(seeded) ? normalizeContent(seeded) : seed;
+    const content = isValidContent(seeded) ? normalizeContent(seeded) : seed;
+    return persistMaterializedContent(content);
   }
 
   // Fallback when DATABASE_URL is not configured yet.
   const source = await readJsonFile(CONTENT_PATH);
-  if (source) return source;
+  if (source) return persistMaterializedContent(source);
 
   throw new Error("content.json invalide");
 }
 
 export async function writeEditableContent(
-  content: EditableContent
+  content: EditableContent,
+  options?: { skipMaterialize?: boolean }
 ): Promise<{ persistedTo: "database" | "source"; updatedAt: number }> {
-  const normalized = normalizeContent(content);
+  let normalized = normalizeContent(content);
+  if (!options?.skipMaterialize) {
+    const { materializeContentMedia } = await import("./media-store");
+    const materialized = await materializeContentMedia(normalized);
+    normalized = materialized.content;
+  }
 
   if (isDatabaseConfigured()) {
     await ensureContentTable();

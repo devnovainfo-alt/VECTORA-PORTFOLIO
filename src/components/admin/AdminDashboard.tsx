@@ -40,7 +40,7 @@ interface EditableContent {
 
 interface StorageStatus {
   contentStorage: "database" | "source" | "unconfigured";
-  uploadStorage: "blob" | "local" | "embedded";
+  uploadStorage: "blob" | "database" | "local" | "unconfigured";
 }
 
 const LINK_KIND_LABELS: Record<LinkKind, string> = {
@@ -170,33 +170,44 @@ async function fileToOptimizedDataUrl(file: File): Promise<string> {
   }
 }
 
+async function fileFromOptimizedImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  const optimized = await fileToOptimizedDataUrl(file);
+  if (!optimized.startsWith("data:")) return file;
+  const res = await fetch(optimized);
+  const blob = await res.blob();
+  const ext =
+    blob.type === "image/webp"
+      ? ".webp"
+      : blob.type === "image/png"
+        ? ".png"
+        : ".jpg";
+  const base = file.name.replace(/\.[^.]+$/, "") || "image";
+  return new File([blob], `${base}${ext}`, { type: blob.type || file.type });
+}
+
 async function uploadFile(
   file: File,
   itemId: string,
   kind: "cover" | "slide" | "misc"
 ): Promise<{ path: string; warning?: string }> {
-  // Upload to server (Vercel Blob when configured, public/uploads locally).
-  // If server falls back to an embedded data URL on serverless without Blob,
-  // optimize client-side to keep the database JSON payload lightweight.
+  // Compress images before upload, then store the file outside content JSON
+  // (Blob, Neon media table, or public/uploads) so any number of items can be saved.
+  const payload = file.type.startsWith("image/")
+    ? await fileFromOptimizedImage(file)
+    : file;
   const form = new FormData();
-  form.append("file", file);
+  form.append("file", payload);
   form.append("itemId", itemId);
   form.append("kind", kind);
   const res = await fetch("/api/admin/upload", { method: "POST", body: form });
   const data = await readJsonResponse<{
     path?: string;
     error?: string;
-    embedded?: boolean;
     warning?: string;
   }>(res);
 
   if (res.ok && data.path) {
-    const isEmbeddedDataUrl =
-      data.embedded === true || data.path.startsWith("data:");
-    if (isEmbeddedDataUrl && file.type.startsWith("image/")) {
-      const optimized = await fileToOptimizedDataUrl(file);
-      return { path: optimized, warning: data.warning };
-    }
     return { path: data.path, warning: data.warning };
   }
   throw new Error(data.error || "Échec de l'upload");
@@ -379,11 +390,10 @@ export function AdminDashboard() {
     setStatus(null);
   };
 
-  const addSlide = (itemId: string) => {
-    const existing = content?.portfolioItems.find((p) => p.id === itemId);
+  const addSlide = (itemId: string, image = "") => {
     const slide: PortfolioSlide = {
-      id: `${itemId}-slide-${Date.now()}`,
-      image: existing?.slides[0]?.image || "",
+      id: `${itemId}-slide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      image,
       title: "Nouvelle slide",
       caption: "",
     };
@@ -597,6 +607,103 @@ export function AdminDashboard() {
     }
   };
 
+  const handleMultiSlideUpload = async (files: File[]) => {
+    if (!selectedPortfolio || files.length === 0) return;
+    setUploading(true);
+    setError(null);
+    try {
+      for (const file of files) {
+        const uploaded = await uploadFile(file, selectedPortfolio.id, "slide");
+        addSlide(selectedPortfolio.id, uploaded.path);
+      }
+      setStatus(
+        `${files.length} slide${files.length > 1 ? "s" : ""} ajoutée${
+          files.length > 1 ? "s" : ""
+        } — pensez à Enregistrer.`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload des slides échoué");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleBulkPortfolioUpload = async (files: File[]) => {
+    if (files.length === 0) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const created: PortfolioItem[] = [];
+      for (const file of files) {
+        const id = `portfolio-${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 7)}`;
+        const uploaded = await uploadFile(file, id, "slide");
+        const title =
+          file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() ||
+          "Nouvelle maquette";
+        created.push({
+          id,
+          title,
+          client: "Client",
+          category: "Maquettes Web & Mobile (UI/UX Figma)",
+          sector: "Restaurant",
+          objective: "Décrivez l'objectif de ce projet.",
+          resultBadge: "Nouveau",
+          deliverables: ["À définir"],
+          aspectRatio: "4/5",
+          slides: [
+            {
+              id: `${id}-slide-1`,
+              image: uploaded.path,
+              title,
+              caption: "",
+            },
+          ],
+        });
+      }
+      setContent((prev) => {
+        if (!prev) return prev;
+        return { ...prev, portfolioItems: [...created, ...prev.portfolioItems] };
+      });
+      setSelectedPortfolioId(created[0]?.id ?? null);
+      setHasUnsavedChanges(true);
+      setStatus(
+        `${created.length} maquette${created.length > 1 ? "s" : ""} ajoutée${
+          created.length > 1 ? "s" : ""
+        } — pensez à Enregistrer.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Import des maquettes échoué"
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleReelVideoUpload = async (file: File) => {
+    if (!selectedReel) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const uploaded = await uploadFile(file, selectedReel.id, "misc");
+      updateReel(selectedReel.id, {
+        videoType: "local",
+        videoUrl: uploaded.path,
+      });
+      setStatus(
+        uploaded.warning
+          ? `Vidéo importée (${uploaded.warning}) — pensez à Enregistrer.`
+          : `Vidéo importée — pensez à Enregistrer.`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload vidéo échoué");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   if (!authChecked) {
     return (
       <div className="flex min-h-screen items-center justify-center gap-2 text-[var(--text-secondary)]">
@@ -734,18 +841,21 @@ export function AdminDashboard() {
             </span>
             <span
               className={`inline-flex items-center rounded-full border px-2.5 py-1 font-medium ${
-                storageStatus.uploadStorage === "blob"
+                storageStatus.uploadStorage === "blob" ||
+                storageStatus.uploadStorage === "database"
                   ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : storageStatus.uploadStorage === "embedded"
+                  : storageStatus.uploadStorage === "unconfigured"
                     ? "border-amber-300 bg-amber-50 text-amber-800"
                     : "border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-secondary)]"
               }`}
             >
               {storageStatus.uploadStorage === "blob"
-                ? "Images : Vercel Blob connecté"
-                : storageStatus.uploadStorage === "embedded"
-                  ? "Images : mode intégré (ajoutez BLOB_READ_WRITE_TOKEN)"
-                  : "Images : public/uploads/ (local)"}
+                ? "Médias : Vercel Blob connecté"
+                : storageStatus.uploadStorage === "database"
+                  ? "Médias : stockés dans Neon (illimité)"
+                  : storageStatus.uploadStorage === "unconfigured"
+                    ? "Médias : stockage non configuré"
+                    : "Médias : public/uploads/ (local)"}
             </span>
             {hasUnsavedChanges && (
               <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-700">
@@ -800,7 +910,7 @@ export function AdminDashboard() {
           </div>
         ) : tab === "reels" ? (
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-            <aside className="space-y-2">
+            <aside className="max-h-[75vh] space-y-2 overflow-y-auto pr-1">
               <button
                 type="button"
                 onClick={addReel}
@@ -809,6 +919,11 @@ export function AdminDashboard() {
                 <Plus className="h-4 w-4" />
                 Ajouter un reel
               </button>
+              <p className="px-1 text-xs text-[var(--text-muted)]">
+                {content.reelItems.length} reel
+                {content.reelItems.length > 1 ? "s" : ""} — ajoutez-en autant
+                que vous voulez.
+              </p>
               {content.reelItems.map((reel) => (
                 <button
                   key={reel.id}
@@ -1061,10 +1176,26 @@ export function AdminDashboard() {
                       />
                     </Field>
                   </div>
+                  <div className="mt-3">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm font-medium hover:border-[var(--border-strong)]">
+                      <Upload className="h-4 w-4" />
+                      Importer une vidéo MP4
+                      <input
+                        type="file"
+                        accept="video/mp4"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void handleReelVideoUpload(file);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
                   <p className="mt-2 text-xs text-[var(--text-muted)]">
-                    Drive dossier vs fichier est détecté via l’URL (comme sur le
-                    site public).
-
+                    Collez un lien YouTube, Drive ou Instagram, ou importez un
+                    MP4. Vous pouvez ajouter autant de reels que nécessaire.
+                    Drive dossier vs fichier est détecté via l’URL.
                   </p>
                 </div>
               </section>
@@ -1072,7 +1203,7 @@ export function AdminDashboard() {
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-            <aside className="space-y-2">
+            <aside className="max-h-[75vh] space-y-2 overflow-y-auto pr-1">
               <button
                 type="button"
                 onClick={addPortfolioItem}
@@ -1081,6 +1212,26 @@ export function AdminDashboard() {
                 <Plus className="h-4 w-4" />
                 Ajouter un carrousel / maquette
               </button>
+              <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-white px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)]">
+                <Upload className="h-4 w-4" />
+                Importer plusieurs maquettes
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    if (files.length) void handleBulkPortfolioUpload(files);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <p className="px-1 text-xs text-[var(--text-muted)]">
+                {content.portfolioItems.length} projet
+                {content.portfolioItems.length > 1 ? "s" : ""} — images,
+                carrousels et maquettes sans limite.
+              </p>
               {content.portfolioItems.map((item) => (
                 <button
                   key={item.id}
@@ -1224,14 +1375,31 @@ export function AdminDashboard() {
                     <h3 className="text-sm font-semibold">
                       Slides (carrousel / maquette)
                     </h3>
-                    <button
-                      type="button"
-                      onClick={() => addSlide(selectedPortfolio.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-sm font-medium hover:border-[var(--border-strong)]"
-                    >
-                      <Plus className="h-4 w-4" />
-                      Ajouter une slide
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => addSlide(selectedPortfolio.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-sm font-medium hover:border-[var(--border-strong)]"
+                      >
+                        <Plus className="h-4 w-4" />
+                        Ajouter une slide
+                      </button>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-sm font-medium hover:border-[var(--border-strong)]">
+                        <Upload className="h-4 w-4" />
+                        Importer plusieurs slides
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files || []);
+                            if (files.length) void handleMultiSlideUpload(files);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
 
                   {selectedPortfolio.slides.map((slide, index) => (

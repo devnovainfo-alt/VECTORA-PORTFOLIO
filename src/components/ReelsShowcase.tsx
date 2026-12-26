@@ -59,7 +59,7 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
   const [selectedFormat, setSelectedFormat] = useState<ReelFormat>("Tous");
   const [activeReel, setActiveReel] = useState<ReelItem | null>(null);
   const [videoMissing, setVideoMissing] = useState(false);
-  const { visibleCount, showMore } = useVisibleCount(
+  const { visibleCount, showMore, showLess } = useVisibleCount(
     REELS_PAGE_SIZE,
     selectedFormat
   );
@@ -239,9 +239,11 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
         <ShowMoreButton
           visibleCount={visibleReels.length}
           totalCount={filteredReels.length}
+          pageSize={REELS_PAGE_SIZE}
           itemLabel="vidéo"
           controlsId="reels-grid"
           onShowMore={showMore}
+          onShowLess={showLess}
         />
       </div>
 

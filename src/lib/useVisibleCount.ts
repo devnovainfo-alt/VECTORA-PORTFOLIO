@@ -15,5 +15,9 @@ export function useVisibleCount(pageSize: number, resetKey: string) {
     setVisibleCount((current) => current + pageSize);
   };
 
-  return { visibleCount, showMore };
+  const showLess = () => {
+    setVisibleCount(pageSize);
+  };
+
+  return { visibleCount, showMore, showLess };
 }

@@ -63,6 +63,20 @@ body {
   -webkit-backdrop-filter: blur(18px);
 }
 
+.preview-overlay {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .group\/preview:hover .preview-overlay {
+    opacity: 1;
+  }
+}
+
+.group\/preview:focus-visible .preview-overlay {
+  opacity: 1;
+}
+
 /* Native Modal <dialog> top-layer & scroll containment */
 dialog:modal {
   overscroll-behavior: contain;

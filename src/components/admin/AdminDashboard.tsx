@@ -865,7 +865,11 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen pb-16">
+    <div
+      className={`min-h-screen ${
+        tab === "packs" ? "pb-28 lg:pb-16" : "pb-16"
+      }`}
+    >
       <header className="glass-nav sticky top-0 z-20">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
@@ -1604,6 +1608,38 @@ export function AdminDashboard() {
           </div>
         )}
       </main>
+
+      {tab === "packs" && content && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/95 px-4 py-3 shadow-[0_-12px_30px_-18px_rgba(7,11,30,0.35)] backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+            <p
+              className={`text-sm font-medium ${
+                hasUnsavedChanges
+                  ? "text-blue-700"
+                  : "text-[var(--text-secondary)]"
+              }`}
+              role="status"
+            >
+              {hasUnsavedChanges
+                ? "Modifications non enregistrées"
+                : "Aucune modification"}
+            </p>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || !content}
+              className="vectora-gradient-bg inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              Enregistrer
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

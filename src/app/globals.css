@@ -188,7 +188,7 @@ dialog.reel-dialog iframe:-webkit-full-screen {
           var(--reel-footer-height) - 2px
       )
     );
-    min-width: min(94vw, 240px);
+    min-width: 0;
     max-height: 96dvh;
     overflow: clip;
   }
@@ -202,14 +202,45 @@ dialog.reel-dialog iframe:-webkit-full-screen {
     overflow: clip;
   }
 
+  dialog.reel-dialog[data-show-details="true"] {
+    /* Give the details a comfortable reading width. */
+    min-width: min(94vw, 300px);
+  }
+
   dialog.reel-dialog .reel-dialog-header {
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 0.125rem 0.375rem;
+    padding: 0.375rem 0.625rem;
+  }
+
+  dialog.reel-dialog .reel-dialog-heading {
+    display: contents;
+  }
+
+  dialog.reel-dialog .reel-dialog-meta {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 0.125rem 0.25rem;
+    font-size: 0.6875rem;
+  }
+
+  dialog.reel-dialog .reel-dialog-meta > span:first-child {
+    padding-inline: 0.3125rem;
+  }
+
+  dialog.reel-dialog .reel-dialog-close {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   dialog.reel-dialog .reel-dialog-header h1 {
-    font-size: 1rem;
-    line-height: 1.3;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0;
+    font-size: 0.9375rem;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
@@ -313,9 +344,14 @@ dialog.reel-dialog iframe:-webkit-full-screen {
   }
 
   dialog.reel-dialog .reel-dialog-header {
+    display: flex;
     align-items: center;
     gap: 0.5rem;
     padding: 0.375rem 0.75rem;
+  }
+
+  dialog.reel-dialog .reel-dialog-heading {
+    display: block;
   }
 
   dialog.reel-dialog .reel-dialog-header h1 {

@@ -37,7 +37,7 @@ export function PortfolioShowcase({
   const [selectedSector, setSelectedSector] = useState<PortfolioSector>("Tous");
   const [activeItem, setActiveItem] = useState<PortfolioItem | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
-  const { visibleCount, showMore } = useVisibleCount(
+  const { visibleCount, showMore, showLess } = useVisibleCount(
     PORTFOLIO_PAGE_SIZE,
     selectedSector
   );
@@ -206,7 +206,7 @@ export function PortfolioShowcase({
                 <button
                   type="button"
                   onClick={() => openProject(item)}
-                  className="relative w-full overflow-hidden bg-[#060913] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
+                  className="group/preview relative w-full overflow-hidden bg-[#060913] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
                   aria-label={`Ouvrir l'aperçu de ${item.title}`}
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -240,8 +240,16 @@ export function PortfolioShowcase({
                     </span>
                   </div>
 
-                  {/* Hover Preview Overlay */}
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#080B11]/50 opacity-0 transition duration-200 group-hover:opacity-100">
+                  {/* Touch / coarse pointer: hint stays visible without covering the mockup */}
+                  <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center [@media(hover:hover)]:hidden">
+                    <span className="inline-flex items-center gap-2 rounded-full vectora-gradient-bg px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg">
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Aperçu plein écran</span>
+                    </span>
+                  </div>
+
+                  {/* Hover Preview Overlay — also shown on keyboard focus */}
+                  <div className="preview-overlay pointer-events-none absolute inset-0 hidden items-center justify-center bg-[#080B11]/50 transition duration-200 [@media(hover:hover)]:flex">
                     <span className="inline-flex items-center gap-2 rounded-full vectora-gradient-bg px-4 py-2 text-xs font-semibold text-white shadow-lg">
                       <Eye className="h-4 w-4" aria-hidden="true" />
                       <span>Aperçu plein écran</span>
@@ -292,9 +300,11 @@ export function PortfolioShowcase({
             <ShowMoreButton
               visibleCount={visibleItems.length}
               totalCount={filteredItems.length}
+              pageSize={PORTFOLIO_PAGE_SIZE}
               itemLabel="réalisation"
               controlsId="portfolio-grid"
               onShowMore={showMore}
+              onShowLess={showLess}
             />
           </>
         )}

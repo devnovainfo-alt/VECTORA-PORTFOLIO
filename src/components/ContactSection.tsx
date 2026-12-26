@@ -282,13 +282,13 @@ export function ContactSection({
                         htmlFor="contact-email"
                         className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]"
                       >
-                        Email professionnel
+                        E-mail
                       </label>
                       <span
                         id="email-hint"
                         className="mt-0.5 block text-[11px] text-[var(--text-muted)]"
                       >
-                        Format : vous@entreprise.dz
+                        Facultatif
                       </span>
                       <input
                         id="contact-email"
@@ -298,7 +298,7 @@ export function ContactSection({
                         aria-describedby="email-hint"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="contact@entreprise.dz"
+                        placeholder="nom@email.com"
                         className="vectora-input mt-1.5 min-h-[46px] w-full rounded-xl px-4 py-2.5 text-sm"
                       />
                       <p className="field-error-msg mt-1.5 items-center gap-1.5 text-xs text-red-600">

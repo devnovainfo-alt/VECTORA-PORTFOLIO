@@ -3,6 +3,11 @@
 import { ArrowRight } from "lucide-react";
 import { AGENCY_CONFIG } from "@/data/portfolio";
 
+const HERO_STAT_LINKS: Record<string, { href: string; action: string }> = {
+  "50K à 1M+": { href: "#packs", action: "Voir les packs" },
+  "100%": { href: "#services", action: "Voir les services" },
+};
+
 export function HeroSection() {
   return (
     <section
@@ -47,22 +52,44 @@ export function HeroSection() {
 
         {/* Key Indicators */}
         <div className="mt-12 grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
-          {AGENCY_CONFIG.heroStats.map((stat) => (
-            <div
-              key={stat.label}
-              className="glass-card rounded-2xl p-5 transition hover:border-[var(--border-strong)]"
-            >
-              <p className="font-[family-name:var(--font-mono)] text-xl font-bold vectora-gradient-text sm:text-2xl">
-                {stat.value}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                {stat.label}
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                {stat.detail}
-              </p>
-            </div>
-          ))}
+          {AGENCY_CONFIG.heroStats.map((stat) => {
+            const link = HERO_STAT_LINKS[stat.value];
+            const body = (
+              <>
+                <p className="font-[family-name:var(--font-mono)] text-xl font-bold vectora-gradient-text sm:text-2xl">
+                  {stat.value}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
+                  {stat.label}
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  {stat.detail}
+                </p>
+              </>
+            );
+
+            if (!link) {
+              return (
+                <div
+                  key={stat.label}
+                  className="glass-card rounded-2xl p-5 transition hover:border-[var(--border-strong)]"
+                >
+                  {body}
+                </div>
+              );
+            }
+
+            return (
+              <a
+                key={stat.label}
+                href={link.href}
+                aria-label={`${stat.value} — ${stat.label}. ${link.action}`}
+                className="glass-card rounded-2xl p-5 transition hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0340F3]"
+              >
+                {body}
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>

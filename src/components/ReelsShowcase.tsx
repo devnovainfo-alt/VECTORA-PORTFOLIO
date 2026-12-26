@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  ChevronDown,
+  ChevronUp,
   Clapperboard,
   Clock,
   ExternalLink,
@@ -12,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   AGENCY_CONFIG,
   REEL_FORMATS,
@@ -28,6 +30,7 @@ import {
 } from "@/lib/useReelAspectRatio";
 import { useVisibleCount } from "@/lib/useVisibleCount";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { ReelIframe } from "./ReelIframe";
 import { ShowMoreButton } from "./ShowMoreButton";
 
 const REELS_PAGE_SIZE = 4;
@@ -198,6 +201,8 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
   const [selectedFormat, setSelectedFormat] = useState<ReelFormat>("Tous");
   const [activeReel, setActiveReel] = useState<ReelItem | null>(null);
   const [videoMissing, setVideoMissing] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const { visibleCount, showMore, showLess } = useVisibleCount(
     REELS_PAGE_SIZE,
     selectedFormat
@@ -213,12 +218,14 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
   const closePlayer = useCallback(() => {
     setActiveReel(null);
     setVideoMissing(false);
+    setShowDetails(false);
   }, []);
 
   const dialogRef = useModalDialog(Boolean(activeReel), closePlayer);
 
   const openReel = (reel: ReelItem) => {
     setVideoMissing(false);
+    setShowDetails(false);
     setActiveReel(reel);
   };
 
@@ -239,6 +246,30 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  const playerOpen = Boolean(activeReel);
+  useLayoutEffect(() => {
+    if (!playerOpen) return;
+    const update = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [playerOpen]);
+
+  // Show details directly below videos when there is enough room.
+  // Otherwise, keep the video intact and let the viewer switch to details.
+  const availableHeight = viewport.height * 0.96 - (headerHeight || 112) - 2;
+  const availableWidth = Math.min(viewport.width * 0.94, 1080) - 2;
+  const fittedHeight = Math.min(760, availableHeight, availableWidth / activeRatio);
+  const shortLandscape = viewport.height <= 500 && viewport.width > viewport.height;
+  const collapseDetails =
+    viewport.width > 0 &&
+    viewport.width < 768 &&
+    !shortLandscape &&
+    availableHeight - fittedHeight < 160;
+  const detailsExpanded = collapseDetails && showDetails;
+
   const dialogStyle = {
     "--reel-ratio": activeRatio,
     ...(headerHeight ? { "--reel-header-height": `${headerHeight}px` } : {}),
@@ -319,13 +350,15 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
         aria-labelledby="reel-modal-title"
         className="reel-dialog rounded-3xl"
         data-orientation={activeRatio > 1.1 ? "landscape" : "portrait"}
+        data-collapse-details={collapseDetails}
+        data-show-details={detailsExpanded}
         style={dialogStyle}
       >
         {activeReel && (
-          <div className="glass-card flex max-h-[90dvh] flex-col overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-secondary)]">
+          <div className="reel-dialog-content glass-card flex max-h-[90dvh] flex-col overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-secondary)]">
             <div
               ref={measureHeader}
-              className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4"
+              className="reel-dialog-header flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4"
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -356,7 +389,7 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
 
             <div className="reel-player-layout flex-1 overflow-y-auto">
               {/* Player Stage */}
-              <div className="reel-player-stage">
+              <div className="reel-player-stage" inert={detailsExpanded}>
                 {activeReel.videoType === "local" && !videoMissing ? (
                   <div className="reel-player-frame">
                     <video
@@ -386,13 +419,11 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
                   </div>
                 ) : embedUrl ? (
                   <div className="reel-player-frame">
-                    <iframe
+                    <ReelIframe
                       key={embedUrl}
                       src={embedUrl}
                       title={activeReel.title}
-                      allow="autoplay; fullscreen; picture-in-picture"
-                      allowFullScreen
-                      className="block h-full w-full border-0"
+                      drive={activeReel.videoType === "drive"}
                     />
                   </div>
                 ) : (
@@ -462,7 +493,7 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
               </div>
 
               {/* Production Details */}
-              <div className="reel-player-details flex flex-col justify-between gap-5 p-5 sm:p-6">
+              <div id="reel-player-details" className="reel-player-details flex flex-col justify-between gap-5 p-5 sm:p-6">
                 <div className="space-y-4">
                   {embedUrl && (
                     <a
@@ -554,6 +585,22 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
                   </a>
                 </div>
               </div>
+              {collapseDetails && (
+                <button
+                  type="button"
+                  className="reel-details-toggle"
+                  aria-expanded={detailsExpanded}
+                  aria-controls="reel-player-details"
+                  onClick={() => setShowDetails((value) => !value)}
+                >
+                  {detailsExpanded ? "Revenir à la vidéo" : "Afficher les détails"}
+                  {detailsExpanded ? (
+                    <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
             </div>
           </div>
         )}

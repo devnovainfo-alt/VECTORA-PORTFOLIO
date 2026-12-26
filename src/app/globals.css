@@ -123,6 +123,7 @@ dialog.reel-dialog {
 }
 
 .reel-player-frame {
+  position: relative;
   width: min(100%, calc(var(--reel-max-height) * var(--reel-ratio)));
   aspect-ratio: var(--reel-ratio);
   flex-shrink: 0;
@@ -157,6 +158,203 @@ dialog.reel-dialog {
     overflow-y: auto;
     border-top: 0;
     border-left: 1px solid var(--border-subtle);
+  }
+}
+
+dialog.reel-dialog iframe:fullscreen {
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+}
+
+dialog.reel-dialog iframe:-webkit-full-screen {
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+}
+
+.reel-details-toggle {
+  display: none;
+}
+
+/* The video stays fixed on mobile. Details scroll independently below it. */
+@media (max-width: 767px) {
+  dialog.reel-dialog {
+    --reel-footer-height: 0px;
+    --reel-max-height: min(
+      760px,
+      calc(
+        96dvh - var(--reel-header-height, 112px) -
+          var(--reel-footer-height) - 2px
+      )
+    );
+    min-width: min(94vw, 240px);
+    max-height: 96dvh;
+    overflow: clip;
+  }
+
+  dialog.reel-dialog[data-collapse-details="true"] {
+    --reel-footer-height: 44px;
+  }
+
+  dialog.reel-dialog > .reel-dialog-content {
+    max-height: 96dvh;
+    overflow: clip;
+  }
+
+  dialog.reel-dialog .reel-dialog-header {
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  dialog.reel-dialog .reel-dialog-header h1 {
+    font-size: 1rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  dialog.reel-dialog .reel-player-layout {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    overflow-anchor: none;
+  }
+
+  dialog.reel-dialog .reel-player-stage {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  dialog.reel-dialog .reel-player-frame {
+    overflow: clip;
+  }
+
+  dialog.reel-dialog .reel-player-frame > video,
+  dialog.reel-dialog .reel-player-frame > iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    object-fit: contain;
+  }
+
+  dialog.reel-dialog .reel-player-details {
+    display: flex;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  dialog.reel-dialog .reel-player-details > * {
+    flex-shrink: 0;
+  }
+
+  dialog.reel-dialog[data-collapse-details="true"] .reel-player-details {
+    display: none;
+  }
+
+  dialog.reel-dialog[data-show-details="true"] .reel-player-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+  }
+
+  dialog.reel-dialog[data-show-details="true"] .reel-player-details {
+    display: flex;
+    flex: 1 1 auto;
+    border-top: 0;
+  }
+
+  dialog.reel-dialog .reel-details-toggle {
+    display: flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 44px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  dialog.reel-dialog .reel-details-toggle:focus-visible {
+    outline: 2px solid #0bd7f5;
+    outline-offset: -2px;
+  }
+}
+
+/* Short landscape screens have room for details beside the video. */
+@media (orientation: landscape) and (max-height: 500px) {
+  dialog.reel-dialog,
+  dialog.reel-dialog[data-orientation="portrait"] {
+    --reel-sidebar: min(18rem, 40vw);
+    --reel-max-height: min(
+      760px,
+      calc(96dvh - var(--reel-header-height, 80px) - 2px)
+    );
+    width: calc(
+      var(--reel-max-height) * var(--reel-ratio) + var(--reel-sidebar) + 2px
+    );
+    min-width: 0;
+    max-height: 96dvh;
+    overflow: clip;
+  }
+
+  dialog.reel-dialog > .reel-dialog-content {
+    max-height: 96dvh;
+    overflow: clip;
+  }
+
+  dialog.reel-dialog .reel-dialog-header {
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+  }
+
+  dialog.reel-dialog .reel-dialog-header h1 {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  dialog.reel-dialog .reel-player-layout,
+  dialog.reel-dialog[data-orientation="portrait"] .reel-player-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--reel-sidebar);
+    overflow: clip;
+  }
+
+  dialog.reel-dialog .reel-player-frame {
+    overflow: clip;
+  }
+
+  dialog.reel-dialog .reel-player-frame > video,
+  dialog.reel-dialog .reel-player-frame > iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    object-fit: contain;
+  }
+
+  dialog.reel-dialog .reel-player-details,
+  dialog.reel-dialog[data-orientation="portrait"] .reel-player-details {
+    display: flex;
+    height: 0;
+    min-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 0;
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  dialog.reel-dialog .reel-player-details > * {
+    flex-shrink: 0;
   }
 }
 

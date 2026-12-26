@@ -20,7 +20,11 @@ import {
   type ReelItem,
 } from "@/data/portfolio";
 import { useModalDialog } from "@/lib/useModalDialog";
+import { useVisibleCount } from "@/lib/useVisibleCount";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { ShowMoreButton } from "./ShowMoreButton";
+
+const REELS_PAGE_SIZE = 4;
 
 function getEmbedUrl(reel: ReelItem): string | null {
   if (reel.videoType === "youtube") {
@@ -55,11 +59,17 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
   const [selectedFormat, setSelectedFormat] = useState<ReelFormat>("Tous");
   const [activeReel, setActiveReel] = useState<ReelItem | null>(null);
   const [videoMissing, setVideoMissing] = useState(false);
+  const { visibleCount, showMore } = useVisibleCount(
+    REELS_PAGE_SIZE,
+    selectedFormat
+  );
 
   const filteredReels = useMemo(() => {
     if (selectedFormat === "Tous") return items;
     return items.filter((item) => item.format === selectedFormat);
   }, [items, selectedFormat]);
+
+  const visibleReels = filteredReels.slice(0, visibleCount);
 
   const closePlayer = useCallback(() => {
     setActiveReel(null);
@@ -130,8 +140,11 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
         </div>
 
         {/* Reels & Videos Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredReels.map((reel) => {
+        <div
+          id="reels-grid"
+          className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {visibleReels.map((reel) => {
             const isVertical = reel.format === "Reels 9:16";
             return (
               <article
@@ -223,6 +236,13 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
             );
           })}
         </div>
+        <ShowMoreButton
+          visibleCount={visibleReels.length}
+          totalCount={filteredReels.length}
+          itemLabel="vidéo"
+          controlsId="reels-grid"
+          onShowMore={showMore}
+        />
       </div>
 
       {/* Native Video Modal Player (<dialog>) */}

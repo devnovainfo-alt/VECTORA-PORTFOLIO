@@ -12,7 +12,7 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="hero-section relative overflow-hidden pt-10 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28"
+      className="hero-section relative overflow-hidden pt-10 pb-28 sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-28"
     >
       <div aria-hidden="true" className="hero-mesh pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
@@ -62,7 +62,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 lg:grid-cols-1">
+        <div className="grid grid-cols-1 gap-3.5 pb-6 sm:grid-cols-3 sm:pb-4 lg:grid-cols-1 lg:pb-0">
           {AGENCY_CONFIG.heroStats.map((stat) => {
             const link = HERO_STAT_LINKS[stat.value];
             const body = (
@@ -90,7 +90,7 @@ export function HeroSection() {
             );
 
             const cardClassName =
-              "hero-stat glass-card relative overflow-hidden rounded-2xl p-5 text-left transition hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0340F3]";
+              "hero-stat glass-card relative overflow-hidden rounded-2xl p-5 text-left transition hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0340F3] max-sm:pr-[4.75rem]";
 
             if (!link) {
               return (

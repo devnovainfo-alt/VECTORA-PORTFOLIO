@@ -19,7 +19,11 @@ import {
   type PortfolioSector,
 } from "@/data/portfolio";
 import { useModalDialog } from "@/lib/useModalDialog";
+import { useVisibleCount } from "@/lib/useVisibleCount";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { ShowMoreButton } from "./ShowMoreButton";
+
+const PORTFOLIO_PAGE_SIZE = 6;
 
 interface PortfolioShowcaseProps {
   items: PortfolioItem[];
@@ -33,12 +37,19 @@ export function PortfolioShowcase({
   const [selectedSector, setSelectedSector] = useState<PortfolioSector>("Tous");
   const [activeItem, setActiveItem] = useState<PortfolioItem | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
+  const { visibleCount, showMore } = useVisibleCount(
+    PORTFOLIO_PAGE_SIZE,
+    selectedSector
+  );
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
       return selectedSector === "Tous" || item.sector === selectedSector;
     });
   }, [items, selectedSector]);
+
+  const visibleItems = filteredItems.slice(0, visibleCount);
+  const displayedCount = visibleItems.length;
 
   const closeModal = useCallback(() => {
     setActiveItem(null);
@@ -113,7 +124,13 @@ export function PortfolioShowcase({
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)]">
-            <span>{filteredItems.length} projet(s) affiché(s)</span>
+            <span>
+              {displayedCount} projet{displayedCount > 1 ? "s" : ""} affiché
+              {displayedCount > 1 ? "s" : ""}
+              {filteredItems.length > displayedCount
+                ? ` sur ${filteredItems.length}`
+                : ""}
+            </span>
             {selectedSector !== "Tous" && (
               <button
                 type="button"
@@ -176,8 +193,12 @@ export function PortfolioShowcase({
             </button>
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredItems.map((item) => (
+          <>
+            <div
+              id="portfolio-grid"
+              className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
+            {visibleItems.map((item) => (
               <article
                 key={item.id}
                 className="glass-card group flex flex-col overflow-hidden rounded-3xl transition duration-200 hover:-translate-y-1 hover:border-[var(--border-strong)]"
@@ -267,7 +288,15 @@ export function PortfolioShowcase({
                 </div>
               </article>
             ))}
-          </div>
+            </div>
+            <ShowMoreButton
+              visibleCount={visibleItems.length}
+              totalCount={filteredItems.length}
+              itemLabel="réalisation"
+              controlsId="portfolio-grid"
+              onShowMore={showMore}
+            />
+          </>
         )}
       </div>
 

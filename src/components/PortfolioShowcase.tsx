@@ -10,7 +10,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AGENCY_CONFIG,
@@ -24,6 +23,22 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ShowMoreButton } from "./ShowMoreButton";
 
 const PORTFOLIO_PAGE_SIZE = 6;
+
+function MaquetteImage({
+  src,
+  alt,
+  className,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+}) {
+  return (
+    // Native img keeps each maquette at its intrinsic aspect ratio.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src || "/placeholder.svg"} alt={alt} className={className} />
+  );
+}
 
 interface PortfolioShowcaseProps {
   items: PortfolioItem[];
@@ -209,25 +224,11 @@ export function PortfolioShowcase({
                   className="group/preview relative w-full overflow-hidden bg-[#060913] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
                   aria-label={`Ouvrir l'aperçu de ${item.title}`}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden">
-                    {(item.slides[0]?.image ?? "").startsWith("data:") ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.slides[0]?.image ?? ""}
-                        alt={item.title}
-                        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <Image
-                        src={item.slides[0]?.image || "/placeholder.svg"}
-                        alt={item.title}
-                        fill
-                        unoptimized
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                      />
-                    )}
-                  </div>
+                  <MaquetteImage
+                    src={item.slides[0]?.image ?? ""}
+                    alt={item.title}
+                    className="block h-auto w-full"
+                  />
 
                   {/* Top Badges */}
                   <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
@@ -351,50 +352,40 @@ export function PortfolioShowcase({
             {/* Modal Content */}
             <div className="grid flex-1 overflow-y-auto lg:grid-cols-12">
               {/* Slide Viewer */}
-              <div className="relative flex flex-col justify-between bg-[#050811] p-4 sm:p-6 lg:col-span-8">
-                <div className="relative flex h-[52dvh] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#080E23]">
-                  {activeSlide.image.startsWith("data:") ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+              <div className="relative flex flex-col justify-between bg-[#050811] p-4 lg:col-span-8">
+                <div className="relative flex w-full items-center justify-center">
+                  <div className="relative inline-flex max-h-[min(68dvh,700px)] max-w-full">
+                    <MaquetteImage
                       src={activeSlide.image}
                       alt={`${activeItem.title} - ${activeSlide.title}`}
-                      className="absolute inset-0 h-full w-full object-contain p-2"
+                      className="block h-auto max-h-[min(68dvh,700px)] w-auto max-w-full rounded-2xl border border-white/10"
                     />
-                  ) : (
-                    <Image
-                      src={activeSlide.image || "/placeholder.svg"}
-                      alt={`${activeItem.title} - ${activeSlide.title}`}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 1024px) 95vw, 700px"
-                      className="object-contain p-2"
-                    />
-                  )}
 
-                  {totalSlides > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={goPrevSlide}
-                        aria-label="Slide précédente"
-                        className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#080B11]/80 text-white border border-white/15 backdrop-blur-md transition hover:bg-[#0075FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
-                      >
-                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={goNextSlide}
-                        aria-label="Slide suivante"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#080B11]/80 text-white border border-white/15 backdrop-blur-md transition hover:bg-[#0075FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
-                      >
-                        <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                      </button>
-                    </>
-                  )}
+                    {totalSlides > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={goPrevSlide}
+                          aria-label="Slide précédente"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#080B11]/80 text-white border border-white/15 backdrop-blur-md transition hover:bg-[#0075FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
+                        >
+                          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={goNextSlide}
+                          aria-label="Slide suivante"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#080B11]/80 text-white border border-white/15 backdrop-blur-md transition hover:bg-[#0075FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
+                        >
+                          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {/* Slide Caption & Thumbnails */}
-                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-bold text-white">
                       {activeSlide.title}{" "}
@@ -413,29 +404,17 @@ export function PortfolioShowcase({
                           type="button"
                           onClick={() => setSlideIndex(idx)}
                           aria-label={`Afficher slide ${idx + 1}: ${slide.title}`}
-                          className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition cursor-pointer ${
+                          className={`relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-[#080E23] transition cursor-pointer ${
                             idx === slideIndex
                               ? "border-[#0BD7F5] opacity-100"
                               : "border-white/10 opacity-55 hover:opacity-90"
                           }`}
                         >
-                          {slide.image.startsWith("data:") ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={slide.image}
-                              alt=""
-                              className="absolute inset-0 h-full w-full object-cover"
-                            />
-                          ) : (
-                            <Image
-                              src={slide.image || "/placeholder.svg"}
-                              alt=""
-                              fill
-                              unoptimized
-                              sizes="64px"
-                              className="object-cover"
-                            />
-                          )}
+                          <MaquetteImage
+                            src={slide.image}
+                            alt=""
+                            className="max-h-full max-w-full object-contain"
+                          />
                         </button>
                       ))}
                     </div>

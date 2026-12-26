@@ -97,6 +97,69 @@ dialog::backdrop {
   -webkit-backdrop-filter: blur(10px);
 }
 
+/* Reel player follows the intrinsic dimensions of each video. */
+dialog.reel-dialog {
+  --reel-max-height: min(
+    760px,
+    calc(90dvh - var(--reel-header-height, 112px) - 2px)
+  );
+  width: calc(var(--reel-max-height) * var(--reel-ratio) + 2px);
+  min-width: min(94vw, 300px);
+  max-width: min(94vw, 1080px);
+}
+
+.reel-player-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.reel-player-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: #04060d;
+}
+
+.reel-player-frame {
+  width: min(100%, calc(var(--reel-max-height) * var(--reel-ratio)));
+  aspect-ratio: var(--reel-ratio);
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.reel-player-fallback {
+  min-height: 220px;
+}
+
+.reel-player-details {
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 768px) {
+  dialog.reel-dialog[data-orientation="portrait"] {
+    --reel-sidebar: 21rem;
+    width: calc(
+      var(--reel-max-height) * var(--reel-ratio) + var(--reel-sidebar) + 2px
+    );
+  }
+
+  dialog.reel-dialog[data-orientation="portrait"] .reel-player-layout {
+    grid-template-columns: minmax(0, 1fr) var(--reel-sidebar);
+  }
+
+  dialog.reel-dialog[data-orientation="portrait"] .reel-player-details {
+    /* The video determines the row height; longer details scroll separately. */
+    height: 0;
+    min-height: 100%;
+    overflow-y: auto;
+    border-top: 0;
+    border-left: 1px solid var(--border-subtle);
+  }
+}
+
 /* Accessible Form Validation after interaction */
 .vectora-input {
   background-color: var(--surface-muted);

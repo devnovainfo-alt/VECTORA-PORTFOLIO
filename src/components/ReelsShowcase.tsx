@@ -360,8 +360,8 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
               ref={measureHeader}
               className="reel-dialog-header flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4"
             >
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="reel-dialog-heading">
+                <div className="reel-dialog-meta flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-[#0BD7F5]/15 px-2.5 py-0.5 font-semibold text-[var(--accent-cyan)]">
                     {activeReel.format}
                   </span>
@@ -381,7 +381,7 @@ export function ReelsShowcase({ items, onRequestSimilarVideo }: ReelsShowcasePro
                 type="button"
                 onClick={closePlayer}
                 aria-label="Fermer le lecteur vidéo"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-primary)] transition hover:border-[var(--border-strong)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
+                className="reel-dialog-close inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-primary)] transition hover:border-[var(--border-strong)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BD7F5]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

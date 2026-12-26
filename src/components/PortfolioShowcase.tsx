@@ -122,7 +122,7 @@ export function PortfolioShowcase({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
+          <div className="max-sm:pr-[4.75rem]">
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Portfolio &amp; Maquettes Interactives</span>

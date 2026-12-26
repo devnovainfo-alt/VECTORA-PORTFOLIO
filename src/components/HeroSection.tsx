@@ -12,7 +12,7 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="hero-section relative overflow-hidden pt-10 pb-28 sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-28"
+      className="hero-section relative overflow-hidden pt-10 pb-36 sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-28"
     >
       <div aria-hidden="true" className="hero-mesh pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
@@ -62,7 +62,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 pb-6 sm:grid-cols-3 sm:pb-4 lg:grid-cols-1 lg:pb-0">
+        <div className="grid grid-cols-1 gap-3.5 pb-10 sm:grid-cols-3 sm:pb-4 lg:grid-cols-1 lg:pb-0">
           {AGENCY_CONFIG.heroStats.map((stat) => {
             const link = HERO_STAT_LINKS[stat.value];
             const body = (

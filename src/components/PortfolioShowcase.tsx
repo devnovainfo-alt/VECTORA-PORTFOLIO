@@ -122,16 +122,25 @@ export function PortfolioShowcase({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
+          <div className="max-sm:pb-20">
+            <span className="inline-flex max-w-full items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)] max-sm:pr-20">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Portfolio &amp; Maquettes Interactives</span>
             </span>
-            <h2 className="mt-2 font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Nos Réalisations &amp;{" "}
-              <span className="vectora-gradient-text">Carrousels Clients</span>
+            <h2 className="mt-2 font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--text-primary)] max-sm:pr-20 sm:text-4xl">
+              <span className="sm:hidden">
+                Nos Réalisations
+                <span className="block">
+                  &amp;{" "}
+                  <span className="vectora-gradient-text">Carrousels Clients</span>
+                </span>
+              </span>
+              <span className="hidden sm:inline">
+                Nos Réalisations &amp;{" "}
+                <span className="vectora-gradient-text">Carrousels Clients</span>
+              </span>
             </h2>
-            <p className="mt-3 max-w-2xl text-sm sm:text-base text-[var(--text-secondary)]">
+            <p className="mt-3 max-w-2xl text-sm text-[var(--text-secondary)] max-sm:max-w-[15.5rem] sm:text-base">
               Cliquez sur n&apos;importe quelle maquette ou carrousel pour
               l&apos;ouvrir en plein écran haute définition et parcourir chaque
               slide lors de votre démonstration.

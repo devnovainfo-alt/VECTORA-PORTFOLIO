@@ -61,7 +61,7 @@ export function Navbar() {
         <nav
           id="mobile-nav-panel"
           aria-label="Menu mobile"
-          className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-4 lg:hidden"
+          className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-4 shadow-lg lg:hidden"
         >
           <div className="flex flex-col gap-1.5">
             {NAV_LINKS.map((link) => (

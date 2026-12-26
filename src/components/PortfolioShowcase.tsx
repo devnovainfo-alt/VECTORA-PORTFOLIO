@@ -316,10 +316,10 @@ export function PortfolioShowcase({
         ref={dialogRef}
         {...({ closedby: "any" } as Record<string, string>)}
         aria-labelledby="lightbox-title"
-        className="w-full max-w-5xl rounded-3xl"
+        className="w-full max-w-5xl rounded-3xl lg:w-fit"
       >
         {activeItem && activeSlide && (
-          <div className="glass-card flex max-h-[90dvh] flex-col overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-secondary)]">
+          <div className="glass-card flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-secondary)] lg:w-fit">
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4 sm:px-6">
               <div>
@@ -350,15 +350,15 @@ export function PortfolioShowcase({
             </div>
 
             {/* Modal Content */}
-            <div className="grid flex-1 overflow-y-auto lg:grid-cols-12">
+            <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row">
               {/* Slide Viewer */}
-              <div className="relative flex flex-col justify-between bg-[#050811] p-4 lg:col-span-8">
-                <div className="relative flex w-full items-center justify-center">
-                  <div className="relative inline-flex max-h-[min(68dvh,700px)] max-w-full">
+              <div className="relative flex w-full min-w-0 flex-col items-center bg-[var(--bg-secondary)] px-0 py-3 lg:w-auto lg:px-4 lg:py-4">
+                <div className="flex w-full max-w-full flex-col items-center lg:w-auto">
+                  <div className="relative flex w-full max-w-full justify-center overflow-hidden lg:w-auto lg:rounded-2xl">
                     <MaquetteImage
                       src={activeSlide.image}
                       alt={`${activeItem.title} - ${activeSlide.title}`}
-                      className="block h-auto max-h-[min(68dvh,700px)] w-auto max-w-full rounded-2xl border border-white/10"
+                      className="block h-auto max-h-[min(68dvh,700px)] w-auto max-w-full"
                     />
 
                     {totalSlides > 1 && (
@@ -382,48 +382,48 @@ export function PortfolioShowcase({
                       </>
                     )}
                   </div>
-                </div>
 
-                {/* Slide Caption & Thumbnails */}
-                <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-white">
-                      {activeSlide.title}{" "}
-                      <span className="ml-2 font-[family-name:var(--font-mono)] text-xs text-[#0BD7F5]">
-                        ({slideIndex + 1}/{totalSlides})
-                      </span>
-                    </p>
-                    <p className="text-xs text-slate-300">{activeSlide.caption}</p>
-                  </div>
-
-                  {totalSlides > 1 && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                      {activeItem.slides.map((slide, idx) => (
-                        <button
-                          key={slide.id}
-                          type="button"
-                          onClick={() => setSlideIndex(idx)}
-                          aria-label={`Afficher slide ${idx + 1}: ${slide.title}`}
-                          className={`relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-[#080E23] transition cursor-pointer ${
-                            idx === slideIndex
-                              ? "border-[#0BD7F5] opacity-100"
-                              : "border-white/10 opacity-55 hover:opacity-90"
-                          }`}
-                        >
-                          <MaquetteImage
-                            src={slide.image}
-                            alt=""
-                            className="max-h-full max-w-full object-contain"
-                          />
-                        </button>
-                      ))}
+                  {/* Slide Caption & Thumbnails */}
+                  <div className="mt-3 flex w-full flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between lg:px-0">
+                    <div>
+                      <p className="text-sm font-bold text-[var(--text-primary)]">
+                        {activeSlide.title}{" "}
+                        <span className="ml-2 font-[family-name:var(--font-mono)] text-xs text-[var(--accent-cyan)]">
+                          ({slideIndex + 1}/{totalSlides})
+                        </span>
+                      </p>
+                      <p className="text-xs text-[var(--text-secondary)]">{activeSlide.caption}</p>
                     </div>
-                  )}
+
+                    {totalSlides > 1 && (
+                      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                        {activeItem.slides.map((slide, idx) => (
+                          <button
+                            key={slide.id}
+                            type="button"
+                            onClick={() => setSlideIndex(idx)}
+                            aria-label={`Afficher slide ${idx + 1}: ${slide.title}`}
+                            className={`relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-[#080E23] transition cursor-pointer ${
+                              idx === slideIndex
+                                ? "border-[#0BD7F5] opacity-100"
+                                : "border-[var(--border-subtle)] opacity-70 hover:opacity-100"
+                            }`}
+                          >
+                            <MaquetteImage
+                              src={slide.image}
+                              alt=""
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
               {/* Project Details Sidebar */}
-              <div className="flex flex-col justify-between gap-5 p-5 sm:p-6 lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)]">
+              <div className="flex w-full flex-col justify-between gap-5 p-5 sm:p-6 lg:w-[22rem] lg:shrink-0 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)]">
                 <div className="space-y-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
